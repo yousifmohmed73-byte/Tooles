@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>الخدمات | ALOSTORA TOOLS</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:#f5f1e8;font-family:Cairo,sans-serif;min-height:100vh}
+a{text-decoration:none;color:inherit}
+header{padding:18px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292319;gap:15px}
+.logo{font-size:22px;font-weight:900;color:#d9b45b;letter-spacing:1px}
+nav{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#c8c1b3}
+nav a:hover{color:#e3bd68}
+main{width:min(900px,92%);margin:65px auto}
+.hero{text-align:center;padding:35px 20px}
+.tag{color:#d9b45b;font-size:13px}
+h1{font-size:35px;margin:12px 0;color:#f8f3e8}
+.hero p{color:#aaa399;margin:0 auto;max-width:650px;line-height:2}
+.panel{margin:25px auto;background:linear-gradient(145deg,#171511,#0e0e0e);border:1px solid #493b20;border-radius:20px;padding:35px 25px;text-align:center}
+.symbol{font-size:48px;color:#d9b45b;margin-bottom:10px}
+.panel h2{color:#e8c878;font-size:23px;margin:5px 0 12px}
+.panel p{color:#bbb;line-height:2;font-size:14px;max-width:600px;margin:0 auto}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-top:25px}
+.feature{padding:20px;background:#111;border:1px solid #30291d;border-radius:13px;text-align:center}
+.feature strong{display:block;color:#e8c878;margin-bottom:8px}
+.feature span{font-size:13px;color:#aaa;line-height:1.8}
+.btn{display:inline-block;margin-top:25px;padding:13px 28px;border-radius:10px;background:#d9b45b;color:#17120a;font-weight:900}
+.btn:hover{background:#f0d38d}
+footer{text-align:center;border-top:1px solid #292319;padding:25px;color:#817b70;font-size:12px;margin-top:70px}
+@media(max-width:650px){
+ header{align-items:flex-start;flex-direction:column}
+ nav{gap:12px}
+ main{margin:35px auto}
+ h1{font-size:27px}
+ .panel{padding:28px 17px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<a class="logo" href="index.html">ALOSTORA TOOLS</a>
+<nav>
+<a href="index.html">الرئيسية</a>
+<a href="index.html#tools">الأدوات</a>
+<a href="account.html">حسابي</a>
+</nav>
+</header>
+
+<main>
+<section class="hero">
+<div class="tag">ALOSTORA TOOLS</div>
+<h1>كل أدواتك في مكان واحد</h1>
+<p>استخدم أدوات المنصة لإنجاز مهامك بسهولة، بدون الحاجة إلى شراء باقات أو شحن رصيد.</p>
+</section>
+
+<section class="panel">
+<div class="symbol">✧</div>
+<h2>جميع الأدوات مجانية</h2>
+<p>
+يمكنك استخدام الأدوات المتاحة دون خصم نقاط أو رصيد من حسابك،
+ودون الحاجة إلى اشتراك مدفوع.
+</p>
+
+<div class="features">
+<div class="feature">
+<strong>مجانية</strong>
+<span>لا تحتاج إلى شراء باقة لاستخدام الأدوات.</span>
+</div>
+
+<div class="feature">
+<strong>بدون نقاط</strong>
+<span>لا يتم خصم نقاط أو رصيد من حساب المستخدم.</span>
+</div>
+
+<div class="feature">
+<strong>حساب واحد</strong>
+<span>سجّل الدخول للوصول إلى الأدوات المتاحة.</span>
+</div>
+</div>
+
+<a class="btn" href="index.html#tools">استكشف الأدوات الآن</a>
+</section>
+</main>
+
+<footer>
+© <span id="year"></span> ALOSTORA TOOLS — جميع الحقوق محفوظة
+</footer>
+
+<script>
+document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>
