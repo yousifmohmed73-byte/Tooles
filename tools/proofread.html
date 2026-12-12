@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>التدقيق الإملائي | ALOSTORA TOOLS</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#090909;color:#fff;font-family:Cairo,sans-serif}
+main{max-width:750px;margin:30px auto}
+a{color:#d6ad55;text-decoration:none}
+.brand{color:#d6ad55;font-size:23px;font-weight:800;margin:25px 0}
+.panel{background:#151515;border:1px solid #333;border-radius:20px;padding:24px}
+h1{font-size:26px;margin:0 0 8px}
+.sub{color:#aaa;font-size:14px;margin-bottom:24px}
+.gold{color:#d6ad55}
+label{display:block;font-weight:700;margin:18px 0 8px}
+textarea,select{width:100%;padding:14px;background:#222;color:white;border:1px solid #444;border-radius:12px;font:inherit;outline:none}
+textarea{min-height:190px;resize:vertical;line-height:2}
+textarea:focus,select:focus{border-color:#d6ad55}
+button{width:100%;padding:14px;margin-top:20px;border:0;border-radius:12px;background:linear-gradient(135deg,#f0d28a,#b78b35);font:inherit;font-weight:800;cursor:pointer;color:#17120a}
+.result{display:none;margin-top:22px;padding:18px;background:#202020;border:1px solid #4a3a1b;border-radius:12px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere}
+.note{color:#999;font-size:12px;line-height:1.9;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+<a href="../index.html">← العودة للرئيسية</a>
+<div class="brand">♕ ALOSTORA TOOLS</div>
+<section class="panel">
+<h1>التدقيق <span class="gold">الإملائي</span></h1>
+<div class="sub">جهّز نصوصك لتكون أوضح وأكثر احترافية.</div>
+
+<label for="source">النص المراد مراجعته</label>
+<textarea id="source" maxlength="20000" placeholder="اكتب أو الصق النص هنا..."></textarea>
+
+<label for="mode">نوع المراجعة</label>
+<select id="mode">
+<option value="spelling">تصحيح الأخطاء الإملائية</option>
+<option value="grammar">تحسين القواعد والصياغة</option>
+<option value="professional">إعادة صياغة احترافية</option>
+<option value="simple">تبسيط النص</option>
+</select>
+
+<button id="check">مراجعة النص</button>
+<div class="result" id="result"></div>
+
+<div class="note">
+ملاحظة: هذه واجهة التدقيق فقط حاليًا. التصحيح الذكي الحقيقي يحتاج ربط خدمة ذكاء اصطناعي من خلال الخادم، حتى لا نكشف مفاتيح الخدمة داخل الموقع.
+</div>
+</section>
+</main>
+
+<script>
+document.getElementById("check").addEventListener("click",()=>{
+ const text=document.getElementById("source").value.trim();
+ const result=document.getElementById("result");
+ if(!text){
+  alert("اكتب النص أولاً.");
+  return;
+ }
+ result.style.display="block";
+ result.textContent="تم استلام النص. لتفعيل التصحيح الإملائي الذكي وتحسين الصياغة، يجب ربط الأداة بخدمة الذكاء الاصطناعي على الخادم.";
+});
+</script>
+
+<script type="module" src="../assets/tool-guard.js"></script>
+</body>
+</html>
