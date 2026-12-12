@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>حسابي | ALOSTORA TOOLS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#090909;color:#f5f1e8;font-family:'Cairo',sans-serif;min-height:100vh}
+    a{text-decoration:none;color:inherit}
+    header{padding:18px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292319}
+    .logo{font-size:21px;font-weight:900;color:#d9b45b}
+    nav{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#c8c1b3}
+    nav a:hover{color:#e3bd68}
+    main{width:min(950px,92%);margin:55px auto}
+    .heading{text-align:center;margin-bottom:30px}
+    .heading span{color:#d9b45b;font-size:13px}
+    h1{font-size:32px;margin:8px 0}
+    .heading p{color:#999;font-size:14px}
+    .layout{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+    .panel{background:linear-gradient(145deg,#171511,#0e0e0e);border:1px solid #3a3020;border-radius:17px;padding:26px}
+    h2{color:#e8c878;font-size:21px;margin:0 0 20px}
+    label{display:block;color:#c9c1b3;font-size:13px;margin:14px 0 7px}
+    input{width:100%;padding:13px;border-radius:9px;border:1px solid #393329;background:#0b0b0b;color:white;font-family:inherit;outline:none}
+    input:focus{border-color:#d9b45b}
+    button{width:100%;padding:13px;margin-top:20px;border:0;border-radius:9px;background:#d9b45b;color:#17120a;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer}
+    button:hover{background:#f0d38d}
+    .hint{font-size:12px;color:#888;line-height:1.8;margin-top:15px}
+    .info{margin-top:22px;padding:18px;border:1px solid #393329;border-radius:12px;background:#111}
+    .info strong{color:#e8c878}
+    .info p{color:#aaa;font-size:13px;line-height:1.9;margin-bottom:0}
+    .message{display:none;margin-top:15px;padding:12px;border-radius:9px;background:#292116;color:#e8c878;font-size:13px;line-height:1.8}
+    footer{text-align:center;border-top:1px solid #292319;padding:24px;color:#817b70;font-size:12px;margin-top:60px}
+    @media(max-width:700px){header{align-items:flex-start;gap:12px;flex-direction:column}.layout{grid-template-columns:1fr}main{margin:35px auto}h1{font-size:27px}}
+  </style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="index.html">ALOSTORA TOOLS</a>
+  <nav>
+    <a href="index.html">الرئيسية</a>
+    <a href="index.html#tools">الأدوات</a>
+    <a href="pricing.html">الباقات</a>
+    <a href="admin.html">لوحة التحكم</a>
+  </nav>
+</header>
+
+<main>
+  <div class="heading">
+    <span>مساحتك الشخصية</span>
+    <h1>حسابك في ALOSTORA</h1>
+    <p>سجّل دخولك أو أنشئ حسابًا جديدًا للوصول إلى خدمات المنصة.</p>
+  </div>
+
+  <div class="layout">
+    <section class="panel">
+      <h2>تسجيل الدخول</h2>
+      <form id="loginForm">
+        <label for="loginEmail">البريد الإلكتروني</label>
+        <input id="loginEmail" type="email" placeholder="example@email.com" required>
+
+        <label for="loginPassword">كلمة المرور</label>
+        <input id="loginPassword" type="password" placeholder="أدخل كلمة المرور" required>
+
+        <button type="submit">تسجيل الدخول</button>
+      </form>
+      <div id="loginMessage" class="message"></div>
+      <p class="hint">سيتم تفعيل تسجيل الدخول الحقيقي بعد ربط الموقع بنظام الحسابات وقاعدة البيانات.</p>
+    </section>
+
+    <section class="panel">
+      <h2>إنشاء حساب جديد</h2>
+      <form id="registerForm">
+        <label for="registerName">الاسم</label>
+        <input id="registerName" type="text" placeholder="اكتب اسمك" required>
+
+        <label for="registerEmail">البريد الإلكتروني</label>
+        <input id="registerEmail" type="email" placeholder="example@email.com" required>
+
+        <label for="registerPassword">كلمة المرور</label>
+        <input id="registerPassword" type="password" minlength="8" placeholder="8 أحرف على الأقل" required>
+
+        <button type="submit">إنشاء الحساب</button>
+      </form>
+      <div id="registerMessage" class="message"></div>
+      <p class="hint">لا تستخدم كلمة مرورك الأساسية في نسخة الموقع التجريبية.</p>
+    </section>
+  </div>
+
+  <section class="info">
+    <strong>معلومات مهمة</strong>
+    <p>هذه واجهة الحسابات فقط. لن يتم إنشاء حساب أو حفظ كلمات المرور حاليًا. سنربطها لاحقًا بنظام تسجيل آمن وقاعدة بيانات حتى تعمل الحسابات والرصيد والاشتراكات بصورة حقيقية.</p>
+  </section>
+</main>
+
+<footer>© <span id="year"></span> ALOSTORA TOOLS — جميع الحقوق محفوظة</footer>
+
+<script>
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  document.getElementById("loginForm").addEventListener("submit", function(event){
+    event.preventDefault();
+    const message = document.getElementById("loginMessage");
+    message.textContent = "تسجيل الدخول غير مفعّل بعد. سيتم تفعيله عند ربط نظام الحسابات.";
+    message.style.display = "block";
+  });
+
+  document.getElementById("registerForm").addEventListener("submit", function(event){
+    event.preventDefault();
+    const message = document.getElementById("registerMessage");
+    message.textContent = "إنشاء الحساب غير مفعّل بعد. سيتم تفعيله عند ربط قاعدة البيانات.";
+    message.style.display = "block";
+  });
+</script>
+
+</body>
+</html>
