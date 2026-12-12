@@ -1,0 +1,175 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
+
+:root {
+  --bg: #090909;
+  --panel: #151515;
+  --gold: #d6b45c;
+  --muted: #aaa;
+  --line: #302817;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(circle at 50% -10%, #302512 0, transparent 35%), var(--bg);
+  color: #f7f3e9;
+  font-family: Cairo, Arial, sans-serif;
+  line-height: 1.8;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px max(5%, calc((100% - 1100px)/2));
+  border-bottom: 1px solid #282318;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  font-size: 20px;
+  font-weight: 900;
+  color: #fff;
+  text-decoration: none;
+  letter-spacing: 1px;
+}
+
+.brand span,
+em {
+  color: var(--gold);
+  font-style: normal;
+}
+
+nav {
+  display: flex;
+  gap: 18px;
+}
+
+nav a {
+  color: #ddd;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.wrap {
+  width: min(1100px, 90%);
+  margin: 45px auto;
+}
+
+.hero {
+  padding: 45px 0 55px;
+}
+
+.eyebrow {
+  color: var(--gold);
+  font-weight: 800;
+}
+
+.hero h1 {
+  font-size: clamp(32px, 6vw, 58px);
+  line-height: 1.25;
+  margin: 8px 0;
+}
+
+.hero p {
+  color: var(--muted);
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  padding: 14px 16px;
+  margin: 8px 0 18px;
+  border-radius: 12px;
+  border: 1px solid #45391f;
+  background: #111;
+  color: #fff;
+  font: inherit;
+}
+
+input[type=checkbox] {
+  width: auto;
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.tool,
+.panel {
+  display: block;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(145deg, #191919, #101010);
+  color: #fff;
+  text-decoration: none;
+}
+
+.tool b {
+  color: var(--gold);
+}
+
+.tool h3 {
+  margin: 8px 0;
+}
+
+.tool p {
+  color: var(--muted);
+  margin: 0;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.section-head span {
+  color: var(--gold);
+}
+
+button {
+  border: 0;
+  border-radius: 12px;
+  padding: 13px 24px;
+  background: var(--gold);
+  color: #15110a;
+  font: 800 15px Cairo;
+  cursor: pointer;
+}
+
+.panel {
+  max-width: 650px;
+}
+
+.panel label {
+  display: block;
+  color: #ddd;
+}
+
+footer {
+  text-align: center;
+  padding: 35px;
+  color: #777;
+  border-top: 1px solid #222;
+}
+
+.featured {
+  border-color: var(--gold);
+}
+
+.result {
+  padding: 15px;
+  border: 1px dashed var(--gold);
+  border-radius: 12px;
+  margin-top: 15px;
+  white-space: pre-wrap;
+}
