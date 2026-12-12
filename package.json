@@ -1,0 +1,16 @@
+{
+  "name": "alostora-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ALOSTORA TOOLS platform",
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0",
+    "imagekit": "^5.2.0",
+    "qrcode": "^1.5.4",
+    "pdf-lib": "^1.17.1",
+    "sharp": "^0.34.5"
+  }
+}
