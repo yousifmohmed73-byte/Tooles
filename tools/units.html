@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>محول الوحدات | ALOSTORA TOOLS</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    body { background:#090909; color:#f5f5f5; }
+    .unit-wrap { max-width:650px; margin:45px auto; padding:20px; }
+    .unit-card { background:#151515; border:1px solid #9b792e; border-radius:18px; padding:24px; }
+    .unit-card h1 { color:#d6b45b; text-align:center; }
+    .unit-card label { display:block; margin:15px 0 7px; }
+    .unit-card input,.unit-card select {
+      width:100%; padding:13px; border-radius:10px;
+      border:1px solid #8b7137; background:#090909;
+      color:white; font-size:16px;
+    }
+    .unit-card button {
+      width:100%; margin-top:20px; padding:14px;
+      border:0; border-radius:10px; background:#c5a34c;
+      color:#111; font-weight:bold; font-size:17px;
+    }
+    #result { margin-top:20px; padding:15px; border-radius:10px;
+      background:#222; text-align:center; overflow-wrap:anywhere; }
+    .muted { color:#aaa; text-align:center; }
+  </style>
+</head>
+<body>
+  <main class="unit-wrap">
+    <section class="unit-card">
+      <h1>محول الوحدات</h1>
+      <p class="muted">حوّل بين وحدات القياس بسهولة</p>
+
+      <label for="category">نوع التحويل</label>
+      <select id="category">
+        <option value="length">الطول</option>
+        <option value="weight">الوزن</option>
+        <option value="temperature">درجة الحرارة</option>
+        <option value="area">المساحة</option>
+        <option value="volume">الحجم</option>
+      </select>
+
+      <label for="amount">القيمة</label>
+      <input id="amount" type="number" step="any" placeholder="أدخل القيمة">
+
+      <label for="from">من</label>
+      <select id="from"></select>
+
+      <label for="to">إلى</label>
+      <select id="to"></select>
+
+      <button id="convert">تحويل الآن</button>
+      <div id="result" aria-live="polite">ستظهر النتيجة هنا</div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { auth } from "../firebase.js";
+
+    const units = {
+      length: {
+        m:"متر", km:"كيلومتر", cm:"سنتيمتر", mm:"مليمتر",
+        mile:"ميل", ft:"قدم", inch:"بوصة"
+      },
+      weight: {
+        kg:"كيلوجرام", g:"جرام", mg:"مليجرام", ton:"طن",
+        lb:"رطل", oz:"أونصة"
+      },
+      temperature: {
+        c:"مئوية", f:"فهرنهايت", k:"كلفن"
+      },
+      area: {
+        sqm:"متر مربع", sqkm:"كيلومتر مربع", sqft:"قدم مربع",
+        acre:"فدان/أكر", hectare:"هكتار"
+      },
+      volume: {
+        l:"لتر", ml:"مليلتر", m3:"متر مكعب",
+        gallon:"جالون", cup:"كوب"
+      }
+    };
+
+    const category = document.getElementById("category");
+    const from = document.getElementById("from");
+    const to = document.getElementById("to");
+    const amount = document.getElementById("amount");
+    const result = document.getElementById("result");
+    const button = document.getElementById("convert");
+
+    function fillUnits() {
+      const options = units[category.value];
+      from.innerHTML = "";
+      to.innerHTML = "";
+
+      Object.entries(options).forEach(([code, label]) => {
+        from.add(new Option(label, code));
+        to.add(new Option(label, code));
+      });
+
+      if (to.options.length > 1) to.selectedIndex = 1;
+    }
+
+    category.addEventListener("change", fillUnits);
+    fillUnits();
+
+    button.addEventListener("click", async () => {
+      const value = Number(amount.value);
+
+      if (amount.value.trim() === "" || !Number.isFinite(value)) {
+        result.textContent = "من فضلك أدخل قيمة صحيحة.";
+        return;
+      }
+
+      if (!auth.currentUser) {
+        result.textContent = "سجّل الدخول أولاً لاستخدام الأداة.";
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "جارٍ التحويل...";
+      result.textContent = "جارٍ تنفيذ التحويل بأمان...";
+
+      try {
+        const token = await auth.currentUser.getIdToken();
+
+        const response = await fetch("../api/tool-execute", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            tool: "units",
+            input: {
+              value,
+              category: category.value,
+              from: from.value,
+              to: to.value
+            }
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.error || data.message || "تعذر تنفيذ التحويل.");
+        }
+
+        result.textContent =
+          `النتيجة: ${data.output.value} ${units[category.value][to.value]}`;
+      } catch (error) {
+        result.textContent = error.message || "حدث خطأ أثناء التحويل.";
+      } finally {
+        button.disabled = false;
+        button.textContent = "تحويل الآن";
+      }
+    });
+  </script>
+
+  <script type="module" src="../assets/tool-guard.js"></script>
+</body>
+</html>
