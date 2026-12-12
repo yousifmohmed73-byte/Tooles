@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ضغط PDF | ALOSTORA TOOLS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#090909;color:#f5f5f5;font-family:Cairo,sans-serif;min-height:100vh;padding:20px}
+    .container{max-width:720px;margin:35px auto}
+    .top a{color:#d6ad55;text-decoration:none}
+    .brand{color:#d6ad55;font-weight:800;font-size:23px;margin:25px 0}
+    .panel{background:#151515;border:1px solid #333;border-radius:20px;padding:25px}
+    h1{font-size:27px;margin:0 0 8px}
+    .sub{color:#aaa;font-size:14px;margin-bottom:25px}
+    .gold{color:#d6ad55}
+    .upload{display:block;border:2px dashed #8c7139;border-radius:16px;padding:35px 15px;text-align:center;cursor:pointer;background:#1c1a15}
+    .upload strong{display:block;font-size:18px;margin-bottom:7px}
+    .upload span{color:#aaa;font-size:13px}
+    input[type=file]{display:none}
+    .settings{margin-top:22px}
+    label{display:block;margin-bottom:9px;font-weight:700}
+    select{width:100%;padding:13px;border-radius:10px;background:#222;color:white;border:1px solid #444;font:inherit}
+    button{width:100%;border:0;border-radius:12px;padding:14px;margin-top:20px;background:linear-gradient(135deg,#f0d28a,#b78b35);color:#17120a;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    .fileinfo,.status{margin-top:18px;padding:13px;background:#202020;border-radius:10px;color:#ccc;font-size:14px;display:none;overflow-wrap:anywhere}
+    .progress{height:8px;background:#333;border-radius:20px;margin-top:18px;overflow:hidden;display:none}
+    .bar{height:100%;width:0;background:#d6ad55;transition:width .2s}
+    .note{font-size:12px;color:#999;line-height:1.9;margin-top:20px}
+    .back{display:inline-block;margin-top:22px;color:#d6ad55;text-decoration:none}
+    @media(max-width:500px){body{padding:14px}.container{margin:15px auto}.panel{padding:19px}h1{font-size:23px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top"><a href="../index.html">← العودة للرئيسية</a></div>
+    <div class="brand">♕ ALOSTORA TOOLS</div>
+
+    <main class="panel">
+      <h1>ضغط ملفات <span class="gold">PDF</span></h1>
+      <div class="sub">قلّل حجم ملف PDF لتسهيل إرساله ومشاركته.</div>
+
+      <label class="upload" for="pdfFile">
+        <strong>📄 اختر ملف PDF</strong>
+        <span>اضغط هنا لاختيار الملف من جهازك</span>
+      </label>
+      <input type="file" id="pdfFile" accept="application/pdf">
+
+      <div class="fileinfo" id="fileInfo"></div>
+
+      <div class="settings">
+        <label for="quality">مستوى الضغط</label>
+        <select id="quality">
+          <option value="1.5">جودة عالية - حجم أكبر</option>
+          <option value="1.1" selected>جودة متوسطة - حجم متوازن</option>
+          <option value="0.8">ضغط قوي - حجم أصغر</option>
+          <option value="0.55">ضغط أقوى - جودة أقل</option>
+        </select>
+      </div>
+
+      <button id="compressBtn" disabled>ضغط وتحميل PDF</button>
+
+      <div class="progress" id="progress">
+        <div class="bar" id="bar"></div>
+      </div>
+      <div class="status" id="status"></div>
+
+      <div class="note">
+        ملاحظة: تعتمد هذه الأداة على تحويل صفحات PDF إلى صور ثم إنشاء ملف PDF جديد؛ لذلك قد يصبح النص غير قابل للتحديد أو البحث. تعمل المعالجة داخل المتصفح، وتحتاج إلى اتصال بالإنترنت لتحميل المكتبات اللازمة.
+      </div>
+    </main>
+    <a class="back" href="../index.html">العودة إلى ALOSTORA TOOLS</a>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+    const fileInput = document.getElementById("pdfFile");
+    const fileInfo = document.getElementById("fileInfo");
+    const compressBtn = document.getElementById("compressBtn");
+    const statusBox = document.getElementById("status");
+    const progress = document.getElementById("progress");
+    const bar = document.getElementById("bar");
+
+    let selectedFile = null;
+
+    function formatSize(bytes) {
+      if (bytes < 1024 * 1024) {
+        return (bytes / 1024).toFixed(1) + " KB";
+      }
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function showStatus(message) {
+      statusBox.style.display = "block";
+      statusBox.textContent = message;
+    }
+
+    fileInput.addEventListener("change", () => {
+      selectedFile = fileInput.files[0] || null;
+      if (!selectedFile) return;
+
+      if (selectedFile.type !== "application/pdf") {
+        showStatus("من فضلك اختر ملف PDF صحيحًا.");
+        selectedFile = null;
+        compressBtn.disabled = true;
+        return;
+      }
+
+      if (selectedFile.size > 50 * 1024 * 1024) {
+        showStatus("حجم الملف أكبر من الحد المسموح به (50 MB).");
+        selectedFile = null;
+        compressBtn.disabled = true;
+        return;
+      }
+
+      fileInfo.style.display = "block";
+      fileInfo.textContent =
+        "الملف: " + selectedFile.name +
+        " | الحجم الأصلي: " + formatSize(selectedFile.size);
+
+      statusBox.style.display = "none";
+      compressBtn.disabled = false;
+    });
+
+    compressBtn.addEventListener("click", async () => {
+      if (!selectedFile) return;
+
+      if (!window.pdfjsLib || !window.jspdf) {
+        showStatus("تعذر تحميل مكتبات الضغط. تأكد من اتصال الإنترنت ثم أعد المحاولة.");
+        return;
+      }
+
+      compressBtn.disabled = true;
+      progress.style.display = "block";
+      bar.style.width = "0%";
+      showStatus("جارٍ تجهيز الملف...");
+
+      try {
+        const quality = Number(document.getElementById("quality").value);
+        const data = await selectedFile.arrayBuffer();
+
+        const pdf = await pdfjsLib.getDocument({
+          data: new Uint8Array(data)
+        }).promise;
+
+        if (pdf.numPages > 30) {
+          throw new Error("الملف يحتوي على أكثر من 30 صفحة. اختر ملفًا أصغر.");
+        }
+
+        const { jsPDF } = window.jspdf;
+        let output = null;
+
+        for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+          showStatus("جارٍ ضغط الصفحة " + pageNumber + " من " + pdf.numPages);
+
+          const page = await pdf.getPage(pageNumber);
+          const viewport = page.getViewport({ scale: quality });
+
+          const canvas = document.createElement("canvas");
+          const context = canvas.getContext("2d");
+
+          canvas.width = Math.ceil(viewport.width);
+          canvas.height = Math.ceil(viewport.height);
+
+          await page.render({
+            canvasContext: context,
+            viewport: viewport
+          }).promise;
+
+          const image = canvas.toDataURL("image/jpeg", 0.68);
+
+          if (!output) {
+            output = new jsPDF({
+              orientation: canvas.width > canvas.height ? "landscape" : "portrait",
+              unit: "pt",
+              format: [canvas.width, canvas.height],
+              compress: true
+            });
+          } else {
+            output.addPage(
+              [canvas.width, canvas.height],
+              canvas.width > canvas.height ? "landscape" : "portrait"
+            );
+          }
+
+          output.addImage(
+            image,
+            "JPEG",
+            0,
+            0,
+            canvas.width,
+            canvas.height,
+            undefined,
+            "FAST"
+          );
+
+          canvas.width = 1;
+          canvas.height = 1;
+
+          bar.style.width = (pageNumber / pdf.numPages * 100) + "%";
+        }
+
+        const blob = output.output("blob");
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = selectedFile.name.replace(/\.pdf$/i, "") + "-compressed.pdf";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        const difference = selectedFile.size - blob.size;
+        const result = difference > 0
+          ? "تم تقليل الحجم بمقدار " + formatSize(difference)
+          : "تم إنشاء الملف الجديد، لكن حجمه لم ينخفض هذه المرة.";
+
+        showStatus(
+          "اكتمل الضغط بنجاح! الحجم الأصلي: " +
+          formatSize(selectedFile.size) +
+          " | الحجم الجديد: " + formatSize(blob.size) +
+          " | " + result
+        );
+
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+      } catch (error) {
+        showStatus("حدث خطأ: " + (error.message || "تعذر ضغط الملف."));
+      } finally {
+        compressBtn.disabled = false;
+      }
+    });
+  </script>
+
+  <!-- فحص حالة الأداة والاشتراك -->
+  <script type="module" src="../assets/tool-guard.js"></script>
+</body>
+</html>
