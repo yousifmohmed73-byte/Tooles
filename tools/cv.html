@@ -1,0 +1,249 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إنشاء CV | ALOSTORA TOOLS</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#090909;color:#fff;font-family:Cairo,sans-serif}
+main{max-width:850px;margin:30px auto}
+a{color:#d6ad55;text-decoration:none}
+.brand{color:#d6ad55;font-size:23px;font-weight:800;margin:25px 0}
+.panel{background:#151515;border:1px solid #333;border-radius:20px;padding:24px}
+h1{font-size:26px;margin:0 0 8px}
+.sub{color:#aaa;font-size:14px;margin-bottom:24px}
+.gold{color:#d6ad55}
+label{display:block;font-weight:700;margin:15px 0 7px}
+input,textarea{width:100%;padding:12px;background:#222;color:white;border:1px solid #444;border-radius:10px;font:inherit}
+textarea{min-height:85px;resize:vertical;line-height:1.8}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{width:100%;padding:14px;margin-top:20px;border:0;border-radius:12px;background:linear-gradient(135deg,#f0d28a,#b78b35);font:inherit;font-weight:800;cursor:pointer;color:#17120a}
+button:disabled{opacity:.45;cursor:not-allowed}
+.preview{display:none;margin-top:25px;background:white;color:#222;border-radius:5px;padding:30px;line-height:1.8}
+.preview h2{color:#9a742f;margin:0}
+.preview h3{color:#9a742f;border-bottom:1px solid #ddd;padding-bottom:5px;margin-bottom:5px}
+.preview p{margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.status{margin-top:15px;color:#d6ad55;font-size:14px;line-height:1.8}
+.note{color:#999;font-size:12px;line-height:1.9;margin-top:20px}
+@media(max-width:550px){.grid{grid-template-columns:1fr}.panel{padding:17px}}
+@media print{
+ body{background:white;padding:0}
+ body *{visibility:hidden}
+ #preview,#preview *{visibility:visible}
+ #preview{display:block!important;position:absolute;top:0;right:0;left:0;margin:0;border-radius:0;padding:25px}
+}
+</style>
+</head>
+<body>
+<main>
+<a href="../index.html">← العودة للرئيسية</a>
+<div class="brand">♕ ALOSTORA TOOLS</div>
+<section class="panel">
+<h1>إنشاء السيرة <span class="gold">الذاتية CV</span></h1>
+<div class="sub">أنشئ سيرة ذاتية منظمة واطبعها أو احفظها PDF.</div>
+
+<div class="grid">
+<div>
+<label for="name">الاسم بالكامل</label>
+<input id="name" maxlength="120" placeholder="اسمك بالكامل">
+</div>
+<div>
+<label for="job">المسمى الوظيفي</label>
+<input id="job" maxlength="160" placeholder="مثال: مصمم جرافيك">
+</div>
+<div>
+<label for="email">البريد الإلكتروني</label>
+<input id="email" type="email" maxlength="180" placeholder="name@example.com">
+</div>
+<div>
+<label for="phone">رقم الهاتف</label>
+<input id="phone" type="tel" maxlength="60" placeholder="رقم هاتفك">
+</div>
+<div>
+<label for="city">المدينة</label>
+<input id="city" maxlength="120" placeholder="المدينة والدولة">
+</div>
+<div>
+<label for="education">المؤهل الدراسي</label>
+<input id="education" maxlength="1500" placeholder="المؤهل وسنة التخرج">
+</div>
+</div>
+
+<label for="summary">نبذة شخصية</label>
+<textarea id="summary" maxlength="3000" placeholder="اكتب نبذة مختصرة عن نفسك وخبراتك..."></textarea>
+
+<label for="experience">الخبرات العملية</label>
+<textarea id="experience" maxlength="4000" placeholder="اكتب خبراتك العملية، ويمكنك وضع كل وظيفة في سطر..."></textarea>
+
+<label for="skills">المهارات</label>
+<textarea id="skills" maxlength="2000" placeholder="مثال: التواصل، العمل الجماعي، استخدام الحاسوب..."></textarea>
+
+<label for="languages">اللغات</label>
+<textarea id="languages" maxlength="1500" placeholder="مثال: العربية - اللغة الأم، الإنجليزية - جيد"></textarea>
+
+<button id="create" type="button">إنشاء معاينة السيرة الذاتية</button>
+<button id="print" type="button" style="display:none">طباعة أو حفظ PDF</button>
+
+<div class="status" id="status"></div>
+
+<div class="preview" id="preview">
+<h2 id="vName"></h2>
+<p id="vJob"></p>
+<p id="vContact"></p>
+<h3>النبذة الشخصية</h3>
+<p id="vSummary"></p>
+<h3>الخبرات العملية</h3>
+<p id="vExperience"></p>
+<h3>التعليم</h3>
+<p id="vEducation"></p>
+<h3>المهارات</h3>
+<p id="vSkills"></p>
+<h3>اللغات</h3>
+<p id="vLanguages"></p>
+</div>
+
+<div class="note">
+املأ بياناتك ثم أنشئ المعاينة. عند الضغط على طباعة يمكنك اختيار «حفظ كملف PDF» من خيارات الطباعة. لا تضع معلومات لا ترغب في مشاركتها.
+</div>
+</section>
+</main>
+
+<script type="module">
+import {
+  auth,
+  onAuthStateChanged
+} from "../firebase.js";
+
+const createButton = document.getElementById("create");
+const printButton = document.getElementById("print");
+const statusBox = document.getElementById("status");
+const preview = document.getElementById("preview");
+
+function getCurrentUser() {
+  return new Promise((resolve, reject) => {
+    if (auth.currentUser) {
+      resolve(auth.currentUser);
+      return;
+    }
+
+    let unsubscribe = () => {};
+
+    unsubscribe = onAuthStateChanged(auth, user => {
+      unsubscribe();
+
+      if (!user) {
+        reject(new Error("يجب تسجيل الدخول أولًا."));
+        return;
+      }
+
+      resolve(user);
+    }, reject);
+  });
+}
+
+function getInput(id) {
+  return document.getElementById(id).value.trim();
+}
+
+function showValue(id, value) {
+  document.getElementById(id).textContent =
+    value || "غير محدد";
+}
+
+createButton.addEventListener("click", async () => {
+  const input = {
+    name: getInput("name"),
+    job: getInput("job"),
+    email: getInput("email"),
+    phone: getInput("phone"),
+    city: getInput("city"),
+    education: getInput("education"),
+    summary: getInput("summary"),
+    experience: getInput("experience"),
+    skills: getInput("skills"),
+    languages: getInput("languages")
+  };
+
+  if (!input.name) {
+    alert("اكتب اسمك أولًا.");
+    return;
+  }
+
+  createButton.disabled = true;
+  createButton.textContent = "جارٍ إنشاء السيرة...";
+  printButton.style.display = "none";
+  preview.style.display = "none";
+  statusBox.textContent = "يتم التحقق من صلاحية الاستخدام...";
+
+  try {
+    const user = await getCurrentUser();
+    const token = await user.getIdToken();
+
+    const response = await fetch("/api/tool-execute", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify({
+        tool: "cv",
+        input
+      })
+    });
+
+    let data;
+
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error("استجابة الخادم غير مفهومة.");
+    }
+
+    if (!response.ok) {
+      throw new Error(data.error || "تعذر إنشاء السيرة الذاتية.");
+    }
+
+    const cv = data.output;
+
+    if (!cv || !cv.name) {
+      throw new Error("لم تصل بيانات السيرة الذاتية بشكل صحيح.");
+    }
+
+    showValue("vName", cv.name);
+    showValue("vJob", cv.job);
+    showValue(
+      "vContact",
+      [cv.email, cv.phone, cv.city].filter(Boolean).join(" | ")
+    );
+    showValue("vSummary", cv.summary);
+    showValue("vExperience", cv.experience);
+    showValue("vEducation", cv.education);
+    showValue("vSkills", cv.skills);
+    showValue("vLanguages", cv.languages);
+
+    preview.style.display = "block";
+    printButton.style.display = "block";
+    statusBox.textContent = "تم إنشاء السيرة الذاتية بنجاح.";
+
+    preview.scrollIntoView({ behavior: "smooth" });
+
+  } catch (error) {
+    statusBox.textContent =
+      error.message || "حدث خطأ غير متوقع.";
+  } finally {
+    createButton.disabled = false;
+    createButton.textContent = "إنشاء معاينة السيرة الذاتية";
+  }
+});
+
+printButton.addEventListener("click", () => {
+  window.print();
+});
+</script>
+
+<script type="module" src="../assets/tool-guard.js"></script>
+</body>
+</html>
