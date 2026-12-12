@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الباقات والأسعار | ALOSTORA TOOLS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#090909;color:#f5f1e8;font-family:'Cairo',sans-serif}
+    a{text-decoration:none;color:inherit}
+    header{padding:18px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292319}
+    .logo{font-size:22px;font-weight:900;color:#d9b45b;letter-spacing:1px}
+    nav{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#c8c1b3}
+    nav a:hover{color:#e3bd68}
+    .hero{text-align:center;padding:65px 20px 35px}
+    .tag{color:#d9b45b;font-size:13px}
+    h1{font-size:36px;margin:10px 0;color:#f8f3e8}
+    .hero p{color:#aaa399;margin:0 auto;max-width:600px;line-height:1.9}
+    .plans{width:min(1050px,90%);margin:25px auto 70px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+    .plan{background:linear-gradient(145deg,#171511,#0e0e0e);border:1px solid #3a3020;border-radius:18px;padding:28px 22px;position:relative}
+    .plan.featured{border-color:#d9b45b;box-shadow:0 0 28px #d9b45b12}
+    .popular{position:absolute;top:-13px;right:22px;background:#d9b45b;color:#17120a;padding:4px 13px;border-radius:20px;font-size:11px;font-weight:800}
+    .plan h2{font-size:21px;margin:0 0 8px;color:#e8c878}
+    .desc{color:#999;font-size:13px;min-height:48px}
+    .price{font-size:34px;font-weight:900;margin:18px 0;color:#fff}
+    .price small{font-size:13px;color:#aaa;font-weight:500}
+    ul{padding:0;list-style:none;margin:22px 0}
+    li{padding:9px 0;border-bottom:1px solid #29251e;color:#d2ccbf;font-size:13px}
+    li:before{content:"✓";color:#d9b45b;margin-left:9px;font-weight:900}
+    .btn{display:block;text-align:center;padding:12px;border-radius:10px;background:#d9b45b;color:#17120a;font-weight:900;margin-top:20px}
+    .btn:hover{background:#f0d38d}
+    .note{text-align:center;color:#817b70;font-size:12px;padding:0 20px 45px}
+    footer{text-align:center;border-top:1px solid #292319;padding:25px;color:#817b70;font-size:12px}
+    @media(max-width:750px){.plans{grid-template-columns:1fr;max-width:430px}.hero{padding-top:45px}h1{font-size:29px}header{align-items:flex-start;gap:12px;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header>
+    <a class="logo" href="index.html">ALOSTORA TOOLS</a>
+    <nav>
+      <a href="index.html">الرئيسية</a>
+      <a href="index.html#tools">الأدوات</a>
+      <a href="account.html">حسابي</a>
+      <a href="admin.html">لوحة التحكم</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="tag">خطتك تبدأ من هنا</div>
+    <h1>الباقات والأسعار</h1>
+    <p>اختر الباقة المناسبة لك واستفد من أدوات وخدمات ALOSTORA TOOLS. الأسعار والمميزات المعروضة هنا نموذج مبدئي قابل للضبط من لوحة الإدارة بعد ربط النظام.</p>
+  </section>
+
+  <main class="plans">
+    <section class="plan">
+      <h2>الباقة المجانية</h2>
+      <p class="desc">ابدأ باستخدام الأدوات المتاحة مجانًا.</p>
+      <div class="price">0 <small>جنيه / مجانًا</small></div>
+      <ul>
+        <li>الوصول للأدوات المجانية</li>
+        <li>عدد استخدامات محدود</li>
+        <li>بدون رصيد مدفوع</li>
+        <li>إمكانية ترقية الباقة لاحقًا</li>
+      </ul>
+      <a class="btn" href="account.html">ابدأ مجانًا</a>
+    </section>
+
+    <section class="plan featured">
+      <span class="popular">اختيار مميز</span>
+      <h2>الباقة الاحترافية</h2>
+      <p class="desc">للاستخدام المتكرر والاستفادة من الأدوات المدفوعة.</p>
+      <div class="price">— <small>السعر يحدد من الإدارة</small></div>
+      <ul>
+        <li>مميزات الأدوات المدفوعة حسب الباقة</li>
+        <li>رصيد استخدام حسب الاشتراك</li>
+        <li>حدود استخدام أعلى</li>
+        <li>إمكانية تجديد الاشتراك</li>
+      </ul>
+      <a class="btn" href="account.html">اشترك الآن</a>
+    </section>
+
+    <section class="plan">
+      <h2>باقة الأعمال</h2>
+      <p class="desc">لمن يحتاج إلى استخدام أكبر للأدوات والخدمات.</p>
+      <div class="price">— <small>السعر يحدد من الإدارة</small></div>
+      <ul>
+        <li>مميزات حسب إعدادات الباقة</li>
+        <li>رصيد استخدام قابل للتحديد</li>
+        <li>حدود استخدام مخصصة</li>
+        <li>إمكانية التجديد</li>
+      </ul>
+      <a class="btn" href="account.html">اعرف التفاصيل</a>
+    </section>
+  </main>
+
+  <p class="note">ملاحظة: هذه صفحة عرض مبدئية؛ شراء الاشتراكات وتفعيلها يحتاج إلى ربط قاعدة بيانات ونظام دفع وتأكيد الطلبات.</p>
+
+  <footer>© <span id="year"></span> ALOSTORA TOOLS — جميع الحقوق محفوظة</footer>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
