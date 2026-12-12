@@ -1,0 +1,416 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
+  <title>الباقات والأسعار | ALOSTORA TOOLS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#090909;color:#f5f1e8;font-family:'Cairo',sans-serif}
+    a{text-decoration:none;color:inherit}
+    header{padding:18px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292319;gap:15px}
+    .logo{font-size:22px;font-weight:900;color:#d9b45b;letter-spacing:1px}
+    nav{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#c8c1b3}
+    nav a:hover{color:#e3bd68}
+    .hero{text-align:center;padding:60px 20px 30px}
+    .tag{color:#d9b45b;font-size:13px}
+    h1{font-size:34px;margin:10px 0;color:#f8f3e8}
+    .hero p{color:#aaa399;margin:0 auto;max-width:650px;line-height:1.9}
+    .plans{width:min(1050px,92%);margin:25px auto 60px;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
+    .plan{background:linear-gradient(145deg,#171511,#0e0e0e);border:1px solid #3a3020;border-radius:18px;padding:25px 22px;position:relative;display:flex;flex-direction:column}
+    .plan.featured{border-color:#d9b45b;box-shadow:0 0 28px #d9b45b12}
+    .plan h2{font-size:21px;margin:0 0 8px;color:#e8c878}
+    .desc{color:#999;font-size:13px;min-height:48px;line-height:1.8}
+    .price{font-size:34px;font-weight:900;margin:18px 0;color:#fff}
+    .price small{font-size:13px;color:#aaa;font-weight:500}
+    ul{padding:0;list-style:none;margin:15px 0 22px;flex:1}
+    li{padding:9px 0;border-bottom:1px solid #29251e;color:#d2ccbf;font-size:13px}
+    li:before{content:"✓";color:#d9b45b;margin-left:9px;font-weight:900}
+    .btn{display:block;text-align:center;padding:12px;border-radius:10px;background:#d9b45b;color:#17120a;font-weight:900;margin-top:auto;border:0;width:100%;font-family:inherit;cursor:pointer}
+    .btn:hover{background:#f0d38d}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    .secondary{background:#292116;color:#e5c879}
+    .note{text-align:center;color:#817b70;font-size:12px;padding:0 20px 35px;line-height:1.9}
+    footer{text-align:center;border-top:1px solid #292319;padding:25px;color:#817b70;font-size:12px}
+    .message{width:min(650px,92%);margin:15px auto;padding:13px;border:1px solid #493b20;border-radius:10px;background:#17140e;color:#e8c878;font-size:13px;line-height:1.9;display:none}
+    .message.show{display:block}
+    .empty{text-align:center;color:#aaa;padding:35px;grid-column:1/-1}
+    .modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:15px;z-index:10;overflow-y:auto}
+    .modal.show{display:flex}
+    .modal-box{width:min(500px,100%);background:#15130f;border:1px solid #493b20;border-radius:17px;padding:22px;margin:auto}
+    .modal-box h2{color:#e8c878;margin-top:0}
+    .modal-box p{color:#aaa;font-size:13px;line-height:1.8}
+    label{display:block;color:#ddd;font-size:13px;margin:12px 0 6px}
+    input,textarea{width:100%;padding:12px;background:#090909;border:1px solid #443923;border-radius:8px;color:white;font-family:inherit;outline:none}
+    textarea{min-height:75px;resize:vertical}
+    .payment-info{padding:12px;background:#211c12;border:1px solid #514326;border-radius:10px;margin:12px 0;color:#e8c878;font-size:14px;line-height:1.9;overflow-wrap:anywhere;white-space:pre-line}
+    .modal-actions{display:flex;gap:8px;margin-top:15px}
+    .modal-actions button{flex:1}
+    .small{font-size:11px;color:#8d877c}
+    @media(max-width:650px){
+      .hero{padding-top:40px}
+      h1{font-size:28px}
+      header{align-items:flex-start;flex-direction:column}
+      nav{gap:12px}
+      .plans{grid-template-columns:1fr;max-width:430px}
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="index.html">ALOSTORA TOOLS</a>
+  <nav>
+    <a href="index.html">الرئيسية</a>
+    <a href="index.html#tools">الأدوات</a>
+    <a href="account.html">حسابي</a>
+    <a href="admin.html">لوحة التحكم</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="tag">خطتك تبدأ من هنا</div>
+  <h1>الباقات والأسعار</h1>
+  <p>اختر الباقة المناسبة لك واستفد من أدوات وخدمات ALOSTORA TOOLS. يتم مراجعة طلب الاشتراك يدويًا قبل إضافة الرصيد إلى حسابك.</p>
+</section>
+
+<div id="pageMessage" class="message"></div>
+
+<main class="plans" id="plans">
+  <div class="empty">جارٍ تحميل الباقات...</div>
+</main>
+
+<p class="note">
+  يتم تفعيل الاشتراك بعد مراجعة التحويل يدويًا من الإدارة.
+  لا ترسل كلمة المرور أو أي بيانات سرية لأي شخص.
+</p>
+
+<footer>© <span id="year"></span> ALOSTORA TOOLS — جميع الحقوق محفوظة</footer>
+
+<div class="modal" id="paymentModal">
+  <div class="modal-box">
+    <h2>طلب الاشتراك</h2>
+    <p id="selectedPlanText">الباقة المختارة</p>
+
+    <div class="payment-info" id="paymentInfo">
+      جارٍ تحميل بيانات الدفع...
+    </div>
+
+    <form id="paymentForm">
+      <label for="paymentPhone">رقم فودافون كاش الذي أرسلت منه التحويل</label>
+      <input id="paymentPhone" type="tel" inputmode="tel" maxlength="15" placeholder="01xxxxxxxxx" required>
+
+      <label for="transactionId">رقم العملية أو مرجع التحويل</label>
+      <input id="transactionId" type="text" maxlength="100" placeholder="اكتب رقم العملية إن وجد">
+
+      <label for="paymentNotes">ملاحظات إضافية (اختياري)</label>
+      <textarea id="paymentNotes" maxlength="500" placeholder="أي تفاصيل تساعد الإدارة في مراجعة التحويل"></textarea>
+
+      <p class="small">إرسال الطلب لا يعني تفعيل الاشتراك فورًا. ستتم مراجعة بيانات التحويل أولًا.</p>
+
+      <div class="modal-actions">
+        <button class="btn" id="submitPayment" type="submit">إرسال طلب الاشتراك</button>
+        <button class="btn secondary" id="closeModal" type="button">إلغاء</button>
+      </div>
+    </form>
+
+    <div id="formMessage" class="message"></div>
+  </div>
+</div>
+
+<script type="module">
+import {
+  auth,
+  db,
+  onAuthStateChanged,
+  collection,
+  doc,
+  getDoc,
+  getDocs
+} from "./firebase.js";
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let selectedPlan = null;
+let paymentSettings = {};
+let plansCache = [];
+
+$("year").textContent = new Date().getFullYear();
+
+function showMessage(id, text) {
+  const element = $(id);
+  element.textContent = text;
+  element.classList.add("show");
+}
+
+function hideMessage(id) {
+  $(id).classList.remove("show");
+}
+
+function safeText(value) {
+  return String(value ?? "");
+}
+
+function getPaymentNumber(settings) {
+  return settings.vodafoneCashNumber ||
+    settings.vodafoneNumber ||
+    settings.paymentNumber ||
+    settings.transferNumber ||
+    settings.vodafoneCash ||
+    "";
+}
+
+function getPaymentInstructions(settings) {
+  return settings.paymentInstructions ||
+    settings.instructions ||
+    "حوّل قيمة الباقة إلى رقم فودافون كاش الموضح أعلاه، ثم املأ بيانات التحويل وأرسل الطلب.";
+}
+
+async function loadPaymentSettings() {
+  const possibleIds = ["payment", "paymentMethods", "site"];
+
+  for (const id of possibleIds) {
+    try {
+      const snapshot = await getDoc(doc(db, "settings", id));
+
+      if (snapshot.exists()) {
+        paymentSettings = {
+          ...paymentSettings,
+          ...snapshot.data()
+        };
+      }
+    } catch (error) {
+      console.warn("تعذر قراءة إعدادات الدفع:", id);
+    }
+  }
+}
+
+async function loadPlans() {
+  const container = $("plans");
+  container.innerHTML = '<div class="empty">جارٍ تحميل الباقات...</div>';
+
+  try {
+    const snapshot = await getDocs(collection(db, "plans"));
+
+    plansCache = snapshot.docs
+      .map(item => ({
+        id: item.id,
+        ...item.data()
+      }))
+      .filter(plan => plan.enabled !== false);
+
+    renderPlans();
+
+  } catch (error) {
+    console.error(error);
+    container.innerHTML = '<div class="empty">تعذر تحميل الباقات. حاول تحديث الصفحة.</div>';
+  }
+}
+
+function renderPlans() {
+  const container = $("plans");
+  container.replaceChildren();
+
+  if (!plansCache.length) {
+    container.innerHTML = '<div class="empty">لا توجد باقات متاحة حاليًا. يرجى المحاولة لاحقًا.</div>';
+    return;
+  }
+
+  plansCache.forEach((plan, index) => {
+    const card = document.createElement("section");
+    card.className = "plan" + (index === 1 ? " featured" : "");
+
+    const title = document.createElement("h2");
+    title.textContent = safeText(plan.name || plan.id);
+
+    const description = document.createElement("p");
+    description.className = "desc";
+    description.textContent = safeText(plan.description || "باقة من باقات ALOSTORA TOOLS.");
+
+    const price = document.createElement("div");
+    price.className = "price";
+    price.textContent = Number(plan.price || 0).toLocaleString("ar-EG") + " ";
+    const currency = document.createElement("small");
+    currency.textContent = "جنيه";
+    price.appendChild(currency);
+
+    const list = document.createElement("ul");
+
+    const features = [
+      "رصيد " + Number(plan.credits || 0).toLocaleString("ar-EG") + " استخدام",
+      plan.durationDays
+        ? "مدة الاشتراك " + Number(plan.durationDays) + " يوم"
+        : "مدة الاشتراك حسب إعدادات الباقة",
+      "تفعيل بعد مراجعة التحويل",
+      "إمكانية متابعة طلب الاشتراك من حسابك"
+    ];
+
+    features.forEach(feature => {
+      const li = document.createElement("li");
+      li.textContent = feature;
+      list.appendChild(li);
+    });
+
+    const button = document.createElement("button");
+    button.className = "btn";
+    button.textContent = "اشترك الآن";
+    button.addEventListener("click", () => openPaymentModal(plan));
+
+    card.append(title, description, price, list, button);
+    container.appendChild(card);
+  });
+}
+
+async function openPaymentModal(plan) {
+  selectedPlan = plan;
+  hideMessage("formMessage");
+
+  $("paymentForm").reset();
+  $("selectedPlanText").textContent =
+    "الباقة: " + safeText(plan.name || plan.id) +
+    " — السعر: " + Number(plan.price || 0) + " جنيه";
+
+  const number = getPaymentNumber(paymentSettings);
+
+  if (number) {
+    $("paymentInfo").textContent =
+      "رقم فودافون كاش للتحويل: " + number + "\n" +
+      getPaymentInstructions(paymentSettings);
+  } else {
+    $("paymentInfo").textContent =
+      "لم يتم إعداد رقم فودافون كاش للتحويل حتى الآن. يرجى التواصل مع الإدارة قبل إرسال أي مبلغ.";
+  }
+
+  $("paymentModal").classList.add("show");
+
+  if (!currentUser) {
+    $("submitPayment").disabled = true;
+    showMessage("formMessage", "سجّل الدخول إلى حسابك أولًا حتى تتمكن من إرسال طلب الاشتراك.");
+    return;
+  }
+
+  if (!number) {
+    $("submitPayment").disabled = true;
+    showMessage("formMessage", "طلب الاشتراك متوقف مؤقتًا حتى تضيف الإدارة رقم التحويل في إعدادات الدفع.");
+    return;
+  }
+
+  $("submitPayment").disabled = false;
+}
+
+$("closeModal").addEventListener("click", () => {
+  $("paymentModal").classList.remove("show");
+});
+
+$("paymentModal").addEventListener("click", event => {
+  if (event.target === $("paymentModal")) {
+    $("paymentModal").classList.remove("show");
+  }
+});
+
+$("paymentForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  hideMessage("formMessage");
+
+  if (!currentUser) {
+    showMessage("formMessage", "يجب تسجيل الدخول أولًا.");
+    return;
+  }
+
+  if (!selectedPlan) {
+    showMessage("formMessage", "اختر الباقة أولًا.");
+    return;
+  }
+
+  const transferNumber = getPaymentNumber(paymentSettings);
+
+  if (!transferNumber) {
+    showMessage("formMessage", "رقم التحويل غير مضبوط. تواصل مع الإدارة.");
+    return;
+  }
+
+  const paymentPhone = $("paymentPhone").value.trim();
+  const transactionId = $("transactionId").value.trim();
+  const notes = $("paymentNotes").value.trim();
+
+  if (!/^01[0-9]{9}$/.test(paymentPhone)) {
+    showMessage("formMessage", "اكتب رقم فودافون كاش صحيحًا مكوّنًا من 11 رقمًا ويبدأ بـ 01.");
+    return;
+  }
+
+  const button = $("submitPayment");
+  button.disabled = true;
+  button.textContent = "جارٍ إرسال الطلب...";
+
+  try {
+    const idToken = await currentUser.getIdToken();
+
+    const response = await fetch("/api/payment-request", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + idToken
+      },
+      body: JSON.stringify({
+        planId: selectedPlan.id,
+        paymentPhone,
+        transactionId,
+        notes
+      })
+    });
+
+    let result = {};
+
+    try {
+      result = await response.json();
+    } catch (_) {
+      throw new Error("استجابة الخادم غير مفهومة.");
+    }
+
+    if (!response.ok || result.success !== true) {
+      throw new Error(result.error || "تعذر تسجيل طلب الاشتراك.");
+    }
+
+    $("paymentForm").reset();
+
+    showMessage(
+      "formMessage",
+      "تم إرسال طلب الاشتراك بنجاح. سيظهر للإدارة لمراجعة التحويل قبل تفعيل رصيدك."
+    );
+
+    button.textContent = "تم إرسال الطلب";
+    $("paymentInfo").textContent =
+      "تم تسجيل طلبك بنجاح. لا ترسل المبلغ مرة أخرى بسبب هذا الطلب.";
+
+  } catch (error) {
+    console.error("Payment submission error:", error);
+
+    showMessage(
+      "formMessage",
+      error.message || "لم نتمكن من تسجيل الطلب. تأكد أنك مسجل الدخول وحاول مرة أخرى."
+    );
+
+    button.disabled = false;
+    button.textContent = "إعادة المحاولة";
+  }
+});
+
+onAuthStateChanged(auth, user => {
+  currentUser = user;
+});
+
+try {
+  await loadPaymentSettings();
+  await loadPlans();
+} catch (error) {
+  console.error(error);
+  showMessage("pageMessage", "حدث خطأ أثناء تحميل بيانات الصفحة.");
+}
+</script>
+
+</body>
+</html>
