@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الكاتب الذكي | ALOSTORA TOOLS</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#090909;color:#fff;font-family:Cairo,sans-serif}
+main{max-width:750px;margin:30px auto}
+a{color:#d6ad55;text-decoration:none}
+.brand{color:#d6ad55;font-size:23px;font-weight:800;margin:25px 0}
+.panel{background:#151515;border:1px solid #333;border-radius:20px;padding:24px}
+h1{font-size:26px;margin:0 0 8px}
+.sub{color:#aaa;font-size:14px;margin-bottom:24px}
+.gold{color:#d6ad55}
+label{display:block;font-weight:700;margin:18px 0 8px}
+textarea,select{width:100%;padding:14px;background:#222;color:white;border:1px solid #444;border-radius:12px;font:inherit;outline:none}
+textarea{min-height:150px;resize:vertical;line-height:1.9}
+textarea:focus,select:focus{border-color:#d6ad55}
+button{width:100%;padding:14px;margin-top:20px;border:0;border-radius:12px;background:linear-gradient(135deg,#f0d28a,#b78b35);font:inherit;font-weight:800;cursor:pointer;color:#17120a}
+button:disabled{opacity:.5;cursor:not-allowed}
+.result{display:none;margin-top:22px;padding:18px;background:#202020;border:1px solid #4a3a1b;border-radius:12px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere}
+.status{margin-top:15px;color:#d6ad55;font-size:14px;line-height:1.9}
+.note{color:#999;font-size:12px;line-height:1.9;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+<a href="../index.html">← العودة للرئيسية</a>
+<div class="brand">♕ ALOSTORA TOOLS</div>
+<section class="panel">
+<h1>الكاتب <span class="gold">الذكي</span></h1>
+<div class="sub">اكتب أفكارك وحوّلها إلى محتوى منظم واحترافي.</div>
+
+<label for="topic">ماذا تريد أن تكتب؟</label>
+<textarea id="topic" maxlength="12000" placeholder="مثال: اكتب إعلانًا احترافيًا لمتجر إلكتروني..."></textarea>
+
+<label for="type">نوع المحتوى</label>
+<select id="type">
+<option value="post">منشور سوشيال ميديا</option>
+<option value="ad">إعلان تسويقي</option>
+<option value="email">رسالة بريد إلكتروني</option>
+<option value="article">مقال</option>
+<option value="story">قصة قصيرة</option>
+<option value="description">وصف منتج</option>
+</select>
+
+<label for="tone">أسلوب الكتابة</label>
+<select id="tone">
+<option value="professional">احترافي</option>
+<option value="friendly">ودود وبسيط</option>
+<option value="marketing">تسويقي وجذاب</option>
+<option value="formal">رسمي</option>
+<option value="creative">إبداعي</option>
+</select>
+
+<label for="size">طول المحتوى</label>
+<select id="size">
+<option value="short">قصير</option>
+<option value="medium" selected>متوسط</option>
+<option value="long">طويل</option>
+</select>
+
+<button id="write" type="button">إنشاء المحتوى</button>
+<div class="status" id="status"></div>
+<div class="result" id="result"></div>
+
+<div class="note">
+يتم تنفيذ الكتابة عبر الخادم مع التحقق من صلاحية استخدام الأداة.
+</div>
+</section>
+</main>
+
+<script type="module">
+import { auth, onAuthStateChanged } from "../firebase.js";
+
+const $ = id => document.getElementById(id);
+const button = $("write");
+const result = $("result");
+const statusBox = $("status");
+
+function getCurrentUser() {
+  return new Promise(resolve => {
+    if (auth.currentUser) {
+      resolve(auth.currentUser);
+      return;
+    }
+
+    const unsubscribe = onAuthStateChanged(auth, user => {
+      unsubscribe();
+      resolve(user);
+    });
+  });
+}
+
+button.addEventListener("click", async () => {
+  const input = $("topic").value.trim();
+
+  if (!input) {
+    statusBox.textContent = "اكتب الفكرة التي تريد تحويلها إلى محتوى أولًا.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "جارٍ إنشاء المحتوى...";
+  statusBox.textContent = "يتم تنفيذ طلبك...";
+  result.style.display = "none";
+
+  try {
+    const user = await getCurrentUser();
+
+    if (!user) {
+      throw new Error("يجب تسجيل الدخول أولًا.");
+    }
+
+    const token = await user.getIdToken();
+
+    const response = await fetch("/api/ai", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify({
+        tool: "writer",
+        input,
+        options: {
+          type: $("type").value,
+          tone: $("tone").value,
+          length: $("size").value
+        }
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "تعذر إنشاء المحتوى.");
+    }
+
+    if (!data.output) {
+      throw new Error("لم تصل نتيجة من الخادم.");
+    }
+
+    result.textContent = data.output;
+    result.style.display = "block";
+    statusBox.textContent = "تم إنشاء المحتوى بنجاح.";
+
+  } catch (error) {
+    statusBox.textContent = error.message || "حدث خطأ. حاول مرة أخرى.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "إنشاء المحتوى";
+  }
+});
+</script>
+
+<script type="module" src="../assets/tool-guard.js"></script>
+</body>
+</html>
