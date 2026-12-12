@@ -1,0 +1,1058 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة الإدارة | ALOSTORA TOOLS</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:#f5f1e8;font-family:Cairo,sans-serif}
+header{padding:18px 5%;border-bottom:1px solid #393020;display:flex;justify-content:space-between;align-items:center;gap:12px}
+a{color:inherit;text-decoration:none}
+.logo{color:#d9b45b;font-size:20px;font-weight:900}
+main{width:min(1100px,94%);margin:30px auto}
+.panel{background:#15130f;border:1px solid #393020;border-radius:14px;padding:20px;margin-bottom:18px}
+h1{font-size:25px}
+h2{color:#e4c16e;font-size:19px}
+p,.note{color:#999;font-size:13px;line-height:1.8}
+label{display:block;color:#ccc;font-size:13px;margin:12px 0 6px}
+input,textarea,select{width:100%;padding:12px;background:#090909;border:1px solid #443923;border-radius:8px;color:white;font-family:inherit;margin-bottom:10px}
+textarea{min-height:85px}
+button{padding:10px 13px;background:#d9b45b;color:#17120a;border:0;border-radius:8px;font-family:inherit;font-weight:900;cursor:pointer;margin:4px 2px}
+button.secondary{background:#292116;color:#e5c879}
+button.danger{background:#672a24;color:white}
+button.success{background:#245c38;color:white}
+button:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0}
+.tabs button{background:#242019;color:#ddd}
+.tabs button.active{background:#d9b45b;color:#17120a}
+.section{display:none}
+.section.active{display:block}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+td,th{text-align:right;padding:12px;border-bottom:1px solid #393020;font-size:13px;vertical-align:middle}
+th{color:#e4c16e}
+.message{color:#e4c16e;font-size:13px;line-height:1.9;margin-top:10px}
+.status{color:#e4c16e}
+.actions{white-space:nowrap}
+.note{margin-top:12px}
+@media(max-width:650px){
+.grid{grid-template-columns:1fr}
+header{flex-wrap:wrap}
+h1{font-size:22px}
+.panel{padding:15px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<a class="logo" href="index.html">ALOSTORA TOOLS</a>
+<a href="index.html">العودة للموقع</a>
+</header>
+
+<main>
+
+<section id="loginPanel" class="panel">
+<h1>دخول المدير</h1>
+<p>سجّل الدخول بحساب المدير المعتمد.</p>
+<form id="loginForm">
+<label>البريد الإلكتروني</label>
+<input id="email" type="email" required autocomplete="username">
+<label>كلمة المرور</label>
+<input id="password" type="password" required autocomplete="current-password">
+<button id="loginButton" type="submit">تسجيل الدخول</button>
+</form>
+<div id="loginMessage" class="message"></div>
+</section>
+
+<div id="dashboard" class="hidden">
+
+<div class="panel">
+<h1>لوحة تحكم ALOSTORA TOOLS</h1>
+<p>إدارة الموقع والأدوات والباقات والطلبات والمستخدمين.</p>
+<div class="status" id="adminStatus">تم التحقق من حساب المدير</div>
+<button id="refreshButton">تحديث البيانات</button>
+<button id="logoutButton" class="secondary">تسجيل الخروج</button>
+<div id="globalMessage" class="message"></div>
+</div>
+
+<div class="tabs">
+<button class="active" data-tab="general">الموقع</button>
+<button data-tab="tools">الأدوات</button>
+<button data-tab="plans">الباقات</button>
+<button data-tab="orders">طلبات العملاء</button>
+<button data-tab="payments">طلبات الاشتراك</button>
+<button data-tab="users">المستخدمون</button>
+</div>
+
+<section id="general" class="section active">
+<div class="panel">
+<h2>إعدادات الموقع</h2>
+<label>حالة الموقع</label>
+<select id="siteEnabled">
+<option value="true">مفتوح</option>
+<option value="false">مغلق</option>
+</select>
+<label>رسالة الإغلاق</label>
+<textarea id="closedMessage"></textarea>
+<label>اسم الموقع</label>
+<input id="siteName">
+<label>وصف الموقع</label>
+<input id="siteDescription">
+<button id="saveGeneral">حفظ الإعدادات</button>
+<div id="generalMessage" class="message"></div>
+</div>
+
+<div class="panel">
+<h2>الإعلانات</h2>
+<label>حالة الإعلانات</label>
+<select id="adsEnabled">
+<option value="false">متوقفة</option>
+<option value="true">مفعّلة</option>
+</select>
+<label>كود الإعلان</label>
+<textarea id="adCode"></textarea>
+<button id="saveAds">حفظ الإعلانات</button>
+</div>
+</section>
+
+<section id="tools" class="section">
+<div class="panel">
+<h2>إضافة أداة أو تعديلها</h2>
+
+<label>معرّف الأداة (إنجليزي بدون مسافات)</label>
+<input id="toolId" placeholder="example-tool">
+
+<label>اسم الأداة</label>
+<input id="toolName">
+
+<label>رابط الأداة</label>
+<input id="toolUrl" placeholder="tools/example.html">
+
+<div class="grid">
+<div>
+<label>تصنيف الأداة</label>
+<select id="toolCategory">
+<option value="files">الملفات والصور</option>
+<option value="ai">الذكاء الاصطناعي</option>
+<option value="daily">أدوات يومية</option>
+</select>
+</div>
+<div>
+<label>رمز الأداة أو الأيقونة</label>
+<input id="toolIcon" maxlength="10" placeholder="✧">
+</div>
+</div>
+
+<label>وصف الأداة</label>
+<textarea id="toolDescription" placeholder="اكتب وصفًا مختصرًا للأداة"></textarea>
+
+<div class="grid">
+<div>
+<label>نوع الأداة</label>
+<select id="toolPaid">
+<option value="false">مجانية</option>
+<option value="true">مدفوعة</option>
+</select>
+</div>
+<div>
+<label>السعر بالجنيه</label>
+<input id="toolPrice" type="number" min="0" value="0">
+</div>
+</div>
+
+<label>حالة الأداة</label>
+<select id="toolEnabled">
+<option value="true">مفعّلة</option>
+<option value="false">متوقفة</option>
+</select>
+
+<button id="saveTool">حفظ الأداة</button>
+<button id="clearTool" class="secondary" type="button">تفريغ الحقول</button>
+<div id="toolMessage" class="message"></div>
+</div>
+
+<div class="panel">
+<h2>الأدوات الموجودة</h2>
+<div class="tablewrap">
+<table>
+<thead>
+<tr><th>المعرّف</th><th>الاسم</th><th>الحالة</th><th>السعر</th><th>إجراء</th></tr>
+</thead>
+<tbody id="toolRows"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="plans" class="section">
+<div class="panel">
+<h2>إضافة أو تعديل باقة</h2>
+<label>معرّف الباقة</label>
+<input id="planId" placeholder="gold">
+<label>اسم الباقة</label>
+<input id="planName">
+<div class="grid">
+<div>
+<label>السعر بالجنيه</label>
+<input id="planPrice" type="number" min="0">
+</div>
+<div>
+<label>عدد الاستخدامات</label>
+<input id="planCredits" type="number" min="0">
+</div>
+</div>
+<label>حالة الباقة</label>
+<select id="planEnabled">
+<option value="true">مفعّلة</option>
+<option value="false">متوقفة</option>
+</select>
+<button id="savePlan">حفظ الباقة</button>
+<div id="planMessage" class="message"></div>
+</div>
+
+<div class="panel">
+<h2>الباقات الموجودة</h2>
+<div class="tablewrap">
+<table>
+<thead>
+<tr><th>المعرّف</th><th>الاسم</th><th>السعر</th><th>الرصيد</th><th>إجراء</th></tr>
+</thead>
+<tbody id="planRows"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="orders" class="section">
+<div class="panel">
+<h2>طلبات العملاء</h2>
+<button id="loadOrders">تحميل الطلبات</button>
+<div class="tablewrap">
+<table>
+<thead>
+<tr><th>رقم الطلب</th><th>المستخدم</th><th>الحالة</th><th>التفاصيل</th><th>الإجراء</th></tr>
+</thead>
+<tbody id="orderRows"></tbody>
+</table>
+</div>
+<div id="ordersMessage" class="message"></div>
+</div>
+</section>
+
+<section id="payments" class="section">
+<div class="panel">
+<h2>طلبات الاشتراك والباقات</h2>
+<p>هنا تظهر طلبات الطلاب التي يرسلونها عند طلب الاشتراك. راجع بيانات التحويل قبل اعتماد أي طلب.</p>
+<button id="loadPayments">تحميل طلبات الاشتراك</button>
+<div class="tablewrap">
+<table>
+<thead>
+<tr><th>رقم الطلب</th><th>الطالب</th><th>الباقة</th><th>السعر</th><th>بيانات التحويل</th><th>الحالة</th></tr>
+</thead>
+<tbody id="paymentRows"></tbody>
+</table>
+</div>
+<div id="paymentsMessage" class="message"></div>
+<p class="note">ملاحظة: اعتماد الطلب سيُفعّل رصيد الطالب بعد توصيل إجراء الاعتماد الآمن في الخادم. لا تعتمد التحويل من هذه الشاشة قبل اكتمال ذلك.</p>
+</div>
+</section>
+
+<section id="users" class="section">
+<div class="panel">
+<h2>إدارة المستخدمين</h2>
+<button id="loadUsers">تحميل المستخدمين</button>
+<div class="tablewrap">
+<table>
+<thead>
+<tr><th>المستخدم</th><th>البريد</th><th>الرصيد</th><th>الحالة</th><th>الإجراء</th></tr>
+</thead>
+<tbody id="userRows"></tbody>
+</table>
+</div>
+<div id="usersMessage" class="message"></div>
+<p class="note">يمكنك تعديل رصيد المستخدم أو إيقاف حسابه وإعادة تفعيله.</p>
+</div>
+</section>
+
+</div>
+</main>
+
+<script type="module">
+import {
+  auth,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "./firebase.js";
+
+const ADMIN_UID = "fttLm2oUiSQWBZbBMh5I3oMJXBQ2";
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let tools = [];
+let plans = [];
+
+function message(id, text) {
+  $(id).textContent = text;
+}
+
+async function requestApi(url, method = "GET", payload = null) {
+  if (!currentUser) throw new Error("يجب تسجيل الدخول أولًا.");
+
+  const token = await currentUser.getIdToken();
+  const options = {
+    method,
+    headers: {
+      Authorization: "Bearer " + token
+    }
+  };
+
+  if (payload !== null) {
+    options.headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(payload);
+  }
+
+  const response = await fetch(url, options);
+  const result = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(result.error || "تعذر تنفيذ العملية.");
+  }
+
+  return result;
+}
+
+async function api(collection, method = "GET", payload = null) {
+  let url = "/api/admin";
+
+  if (method === "GET") {
+    url += "?collection=" + encodeURIComponent(collection);
+    return requestApi(url);
+  }
+
+  return requestApi(url, method, {
+    collection,
+    ...payload
+  });
+}
+
+async function saveDocument(collection, id, data) {
+  return api(collection, "POST", {
+    action: "save",
+    id,
+    data
+  });
+}
+
+async function deleteDocument(collection, id) {
+  return api(collection, "POST", {
+    action: "delete",
+    id
+  });
+}
+
+async function userAction(uid, action, data) {
+  return requestApi("/api/user", "POST", {
+    uid,
+    action,
+    data
+  });
+}
+
+function safeCell(value) {
+  const td = document.createElement("td");
+  td.textContent = value == null ? "" : String(value);
+  return td;
+}
+
+function actionButton(text, className, callback) {
+  const button = document.createElement("button");
+  button.textContent = text;
+  button.className = className;
+  button.addEventListener("click", callback);
+  return button;
+}
+
+function clearToolForm() {
+  $("toolId").value = "";
+  $("toolName").value = "";
+  $("toolUrl").value = "";
+  $("toolCategory").value = "files";
+  $("toolIcon").value = "";
+  $("toolDescription").value = "";
+  $("toolPaid").value = "false";
+  $("toolPrice").value = "0";
+  $("toolEnabled").value = "true";
+}
+
+async function loadTools() {
+  const defaultTools = [
+    {
+      id: "image-pdf",
+      name: "تحويل الصور إلى PDF",
+      url: "tools/image-pdf.html",
+      category: "files",
+      icon: "▧",
+      description: "اجمع صورك في مستند PDF واحد بسهولة."
+    },
+    {
+      id: "compress-pdf",
+      name: "ضغط ملفات PDF",
+      url: "tools/compress-pdf.html",
+      category: "files",
+      icon: "▤",
+      description: "قلل حجم ملفاتك لتسهيل مشاركتها."
+    },
+    {
+      id: "resize-image",
+      name: "تغيير حجم الصور",
+      url: "tools/resize-image.html",
+      category: "files",
+      icon: "◫",
+      description: "اضبط أبعاد الصور بما يناسب احتياجك."
+    },
+    {
+      id: "image-convert",
+      name: "تحويل صيغ الصور",
+      url: "tools/image-convert.html",
+      category: "files",
+      icon: "▧",
+      description: "حوّل الصور بين PNG وJPG وWEBP."
+    },
+    {
+      id: "summarize",
+      name: "تلخيص النصوص",
+      url: "tools/summarize.html",
+      category: "ai",
+      icon: "✧",
+      description: "حوّل المحتوى الطويل إلى ملخص واضح."
+    },
+    {
+      id: "writer",
+      name: "الكاتب الذكي",
+      url: "tools/writer.html",
+      category: "ai",
+      icon: "✎",
+      description: "ساعدك على صياغة الأفكار والنصوص."
+    },
+    {
+      id: "proofread",
+      name: "مراجعة النصوص",
+      url: "tools/proofread.html",
+      category: "ai",
+      icon: "✓",
+      description: "حسّن أسلوب الكتابة وراجع النصوص."
+    },
+    {
+      id: "qr",
+      name: "إنشاء رمز QR",
+      url: "tools/qr.html",
+      category: "daily",
+      icon: "▦",
+      description: "أنشئ رمزًا لرابط أو نص بسرعة."
+    },
+    {
+      id: "discount",
+      name: "حاسبة الخصم",
+      url: "tools/discount.html",
+      category: "daily",
+      icon: "％",
+      description: "احسب السعر النهائي بعد الخصم."
+    },
+    {
+      id: "units",
+      name: "تحويل الوحدات",
+      url: "tools/units.html",
+      category: "daily",
+      icon: "⇄",
+      description: "حوّل قياسات الأطوال والأوزان."
+    },
+    {
+      id: "cv",
+      name: "إنشاء سيرة ذاتية",
+      url: "tools/cv.html",
+      category: "daily",
+      icon: "▣",
+      description: "جهّز بيانات سيرتك الذاتية للطباعة."
+    },
+    {
+      id: "ocr",
+      name: "استخراج النص من صورة",
+      url: "tools/ocr.html",
+      category: "files",
+      icon: "⌗",
+      description: "حوّل النص الموجود داخل الصور إلى كتابة."
+    }
+  ];
+
+  try {
+    message("toolMessage", "جارٍ تحميل الأدوات...");
+
+    let result = await api("tools");
+    let existingTools = result.documents || [];
+
+    // نضيف الأدوات الافتراضية مرة واحدة فقط، ولا نعيد الأدوات التي يحذفها المدير لاحقًا.
+    const settingsResult = await api("settings");
+    const settings = settingsResult.documents || [];
+    const catalogStatus = settings.find(item => item.id === "toolsCatalog");
+
+    if (!catalogStatus || catalogStatus.initialized !== true) {
+      const existingIds = new Set(existingTools.map(tool => tool.id));
+      let added = 0;
+
+      for (const tool of defaultTools) {
+        if (!existingIds.has(tool.id)) {
+          await saveDocument("tools", tool.id, {
+            name: tool.name,
+            url: tool.url,
+            category: tool.category,
+            icon: tool.icon,
+            description: tool.description,
+            isPaid: false,
+            price: 0,
+            enabled: true
+          });
+          added++;
+        }
+      }
+
+      await saveDocument("settings", "toolsCatalog", {
+        initialized: true,
+        initializedAt: new Date().toISOString()
+      });
+
+      if (added > 0) {
+        message("toolMessage", "تمت إضافة " + added + " أداة افتراضية إلى قاعدة البيانات.");
+      }
+    }
+
+    result = await api("tools");
+    tools = result.documents || [];
+
+    const body = $("toolRows");
+    body.replaceChildren();
+
+    if (!tools.length) {
+      const tr = document.createElement("tr");
+      tr.appendChild(safeCell("لا توجد أدوات مسجلة."));
+      body.appendChild(tr);
+      return;
+    }
+
+    tools.forEach(tool => {
+      const tr = document.createElement("tr");
+
+      tr.append(
+        safeCell(tool.id),
+        safeCell(tool.name),
+        safeCell(tool.enabled === false ? "متوقفة" : "مفعّلة"),
+        safeCell(tool.isPaid === true ? (tool.price || 0) + " جنيه" : "مجانية")
+      );
+
+      const td = document.createElement("td");
+      td.className = "actions";
+
+      td.append(
+        actionButton("تعديل", "secondary", () => {
+          $("toolId").value = tool.id;
+          $("toolName").value = tool.name || "";
+          $("toolUrl").value = tool.url || "";
+          $("toolCategory").value = tool.category || "daily";
+          $("toolIcon").value = tool.icon || "";
+          $("toolDescription").value = tool.description || "";
+          $("toolPaid").value = String(tool.isPaid === true);
+          $("toolPrice").value = tool.price || 0;
+          $("toolEnabled").value = String(tool.enabled !== false);
+          message("toolMessage", "تم تحميل بيانات الأداة للتعديل.");
+        }),
+        actionButton("حذف", "danger", async () => {
+          if (!confirm("هل تريد حذف الأداة نهائيًا؟")) return;
+
+          try {
+            await deleteDocument("tools", tool.id);
+            await loadTools();
+            message("toolMessage", "تم حذف الأداة.");
+          } catch (error) {
+            message("toolMessage", error.message);
+          }
+        })
+      );
+
+      tr.appendChild(td);
+      body.appendChild(tr);
+    });
+
+    message("toolMessage", "تم تحميل " + tools.length + " أداة من قاعدة البيانات.");
+
+  } catch (error) {
+    message("toolMessage", "تعذر تحميل الأدوات: " + error.message);
+    throw error;
+  }
+}
+
+async function loadPlans() {
+  const result = await api("plans");
+  plans = result.documents || [];
+
+  const body = $("planRows");
+  body.replaceChildren();
+
+  plans.forEach(plan => {
+    const tr = document.createElement("tr");
+
+    tr.append(
+      safeCell(plan.id),
+      safeCell(plan.name),
+      safeCell(plan.price || 0),
+      safeCell(plan.credits || 0)
+    );
+
+    const td = document.createElement("td");
+    td.className = "actions";
+
+    td.append(
+      actionButton("تعديل", "secondary", () => {
+        $("planId").value = plan.id;
+        $("planName").value = plan.name || "";
+        $("planPrice").value = plan.price || 0;
+        $("planCredits").value = plan.credits || 0;
+        $("planEnabled").value = String(plan.enabled !== false);
+      }),
+      actionButton("حذف", "danger", async () => {
+        if (!confirm("هل تريد حذف الباقة؟")) return;
+
+        try {
+          await deleteDocument("plans", plan.id);
+          await loadPlans();
+          message("planMessage", "تم حذف الباقة.");
+        } catch (error) {
+          message("planMessage", error.message);
+        }
+      })
+    );
+
+    tr.appendChild(td);
+    body.appendChild(tr);
+  });
+}
+
+async function loadGeneral() {
+  const result = await api("settings");
+  const settings = result.documents || [];
+  const site = settings.find(item => item.id === "site") || {};
+  const ads = settings.find(item => item.id === "ads") || {};
+
+  $("siteEnabled").value = String(site.siteEnabled !== false);
+  $("closedMessage").value = site.closedMessage || "";
+  $("siteName").value = site.siteName || "ALOSTORA TOOLS";
+  $("siteDescription").value = site.siteDescription || "";
+  $("adsEnabled").value = String(ads.enabled === true);
+  $("adCode").value = ads.code || "";
+}
+
+async function loadOrders() {
+  const result = await api("orders");
+  const body = $("orderRows");
+  body.replaceChildren();
+
+  const orders = result.documents || [];
+
+  if (!orders.length) {
+    const tr = document.createElement("tr");
+    tr.appendChild(safeCell("لا توجد طلبات حاليًا."));
+    body.appendChild(tr);
+    return;
+  }
+
+  orders.forEach(order => {
+    const tr = document.createElement("tr");
+    tr.append(
+      safeCell(order.id),
+      safeCell(order.userId),
+      safeCell(order.status || "غير محدد"),
+      safeCell(JSON.stringify(order).slice(0, 160))
+    );
+
+    const td = document.createElement("td");
+    td.className = "actions";
+
+    const approve = actionButton("اعتماد", "success", async () => {
+      if (!confirm("هل تريد اعتماد هذا الطلب؟")) return;
+
+      try {
+        await saveDocument("orders", order.id, {
+          status: "approved"
+        });
+        await loadOrders();
+        message("ordersMessage", "تم اعتماد الطلب.");
+      } catch (error) {
+        message("ordersMessage", error.message);
+      }
+    });
+
+    const reject = actionButton("رفض", "danger", async () => {
+      if (!confirm("هل تريد رفض هذا الطلب؟")) return;
+
+      try {
+        await saveDocument("orders", order.id, {
+          status: "rejected"
+        });
+        await loadOrders();
+        message("ordersMessage", "تم رفض الطلب.");
+      } catch (error) {
+        message("ordersMessage", error.message);
+      }
+    });
+
+    if (order.status === "approved" || order.status === "rejected") {
+      approve.disabled = true;
+      reject.disabled = true;
+      approve.textContent = "تمت المعالجة";
+    }
+
+    td.append(approve, reject);
+    tr.appendChild(td);
+    body.appendChild(tr);
+  });
+}
+
+async function loadPaymentRequests() {
+  const result = await api("paymentRequests");
+  const body = $("paymentRows");
+  body.replaceChildren();
+
+  const requests = result.documents || [];
+
+  if (!requests.length) {
+    const tr = document.createElement("tr");
+    tr.appendChild(safeCell("لا توجد طلبات اشتراك مسجلة حتى الآن."));
+    body.appendChild(tr);
+    return;
+  }
+
+  requests.sort((a, b) => {
+    const aTime = a.createdAt?.seconds || a.createdAt || 0;
+    const bTime = b.createdAt?.seconds || b.createdAt || 0;
+    return Number(bTime) - Number(aTime);
+  });
+
+  requests.forEach(item => {
+    const tr = document.createElement("tr");
+    const student = item.studentName || item.name || item.email || item.userId || "غير معروف";
+    const plan = item.planName || item.planId || "غير محددة";
+    const price = item.price == null ? "غير محدد" : item.price + " جنيه";
+    const transfer = [
+      item.transferNumber ? "رقم التحويل: " + item.transferNumber : "",
+      item.transactionId ? "رقم العملية: " + item.transactionId : "",
+      item.paymentPhone ? "رقم المحفظة: " + item.paymentPhone : "",
+      item.notes || ""
+    ].filter(Boolean).join(" — ") || "لا توجد بيانات تحويل";
+
+    tr.append(
+      safeCell(item.id),
+      safeCell(student),
+      safeCell(plan),
+      safeCell(price),
+      safeCell(transfer),
+      safeCell(item.status || "pending")
+    );
+
+    body.appendChild(tr);
+  });
+}
+
+async function loadUsers() {
+  const result = await api("users");
+  const body = $("userRows");
+  body.replaceChildren();
+
+  const users = result.documents || [];
+
+  if (!users.length) {
+    const tr = document.createElement("tr");
+    tr.appendChild(safeCell("لا يوجد مستخدمون مسجلون."));
+    body.appendChild(tr);
+    return;
+  }
+
+  users.forEach(user => {
+    const tr = document.createElement("tr");
+
+    tr.append(
+      safeCell(user.id),
+      safeCell(user.email),
+      safeCell(user.credits || 0),
+      safeCell(user.blocked ? "موقوف" : "نشط")
+    );
+
+    const td = document.createElement("td");
+    td.className = "actions";
+
+    td.append(
+      actionButton("تعديل الرصيد", "secondary", async () => {
+        const currentCredits = Number(user.credits || 0);
+        const entered = prompt(
+          "اكتب الرصيد الجديد للمستخدم:",
+          String(currentCredits)
+        );
+
+        if (entered === null) return;
+
+        const credits = Number(entered);
+
+        if (!Number.isSafeInteger(credits) || credits < 0 || credits > 1000000) {
+          message("usersMessage", "اكتب رقمًا صحيحًا من 0 إلى 1000000.");
+          return;
+        }
+
+        try {
+          await userAction(user.id, "setCredits", { credits });
+          await loadUsers();
+          message("usersMessage", "تم تحديث رصيد المستخدم.");
+        } catch (error) {
+          message("usersMessage", error.message);
+        }
+      }),
+      actionButton(
+        user.blocked ? "إعادة التفعيل" : "إيقاف الحساب",
+        user.blocked ? "success" : "danger",
+        async () => {
+          const nextBlocked = !user.blocked;
+
+          if (!confirm(nextBlocked
+            ? "هل تريد إيقاف هذا الحساب؟"
+            : "هل تريد إعادة تفعيل هذا الحساب؟")) return;
+
+          try {
+            await userAction(user.id, "update", {
+              blocked: nextBlocked
+            });
+            await loadUsers();
+            message(
+              "usersMessage",
+              nextBlocked ? "تم إيقاف الحساب." : "تمت إعادة تفعيل الحساب."
+            );
+          } catch (error) {
+            message("usersMessage", error.message);
+          }
+        }
+      )
+    );
+
+    tr.appendChild(td);
+    body.appendChild(tr);
+  });
+}
+
+async function refreshAll() {
+  try {
+    message("globalMessage", "جارٍ تحميل البيانات...");
+    await Promise.all([loadGeneral(), loadTools(), loadPlans(), loadPaymentRequests()]);
+    message("globalMessage", "تم تحميل البيانات من قاعدة البيانات.");
+  } catch (error) {
+    message("globalMessage", error.message);
+  }
+}
+
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = $("loginButton");
+  button.disabled = true;
+
+  try {
+    await signInWithEmailAndPassword(
+      auth,
+      $("email").value.trim(),
+      $("password").value
+    );
+  } catch (error) {
+    message("loginMessage", "تعذر تسجيل الدخول. راجع البريد وكلمة المرور.");
+  } finally {
+    button.disabled = false;
+  }
+});
+
+onAuthStateChanged(auth, async user => {
+  currentUser = user;
+
+  if (!user) {
+    $("loginPanel").classList.remove("hidden");
+    $("dashboard").classList.add("hidden");
+    return;
+  }
+
+  if (user.uid !== ADMIN_UID) {
+    await signOut(auth);
+    message("loginMessage", "هذا الحساب غير مصرح له بدخول لوحة الإدارة.");
+    return;
+  }
+
+  $("loginPanel").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+
+  await refreshAll();
+});
+
+$("logoutButton").addEventListener("click", () => signOut(auth));
+$("refreshButton").addEventListener("click", refreshAll);
+$("clearTool").addEventListener("click", clearToolForm);
+
+$("loadOrders").addEventListener("click", async () => {
+  try {
+    message("ordersMessage", "جارٍ تحميل الطلبات...");
+    await loadOrders();
+    message("ordersMessage", "تم تحميل الطلبات.");
+  } catch (error) {
+    message("ordersMessage", error.message);
+  }
+});
+
+$("loadPayments").addEventListener("click", async () => {
+  try {
+    message("paymentsMessage", "جارٍ تحميل طلبات الاشتراك...");
+    await loadPaymentRequests();
+    message("paymentsMessage", "تم تحميل طلبات الاشتراك.");
+  } catch (error) {
+    message("paymentsMessage", "تعذر تحميل الطلبات: " + error.message);
+  }
+});
+
+$("loadUsers").addEventListener("click", async () => {
+  try {
+    message("usersMessage", "جارٍ تحميل المستخدمين...");
+    await loadUsers();
+    message("usersMessage", "تم تحميل المستخدمين.");
+  } catch (error) {
+    message("usersMessage", error.message);
+  }
+});
+
+document.querySelectorAll(".tabs button").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".tabs button").forEach(item => {
+      item.classList.remove("active");
+    });
+
+    document.querySelectorAll(".section").forEach(item => {
+      item.classList.remove("active");
+    });
+
+    button.classList.add("active");
+    $(button.dataset.tab).classList.add("active");
+  });
+});
+
+$("saveGeneral").addEventListener("click", async () => {
+  try {
+    await saveDocument("settings", "site", {
+      siteEnabled: $("siteEnabled").value === "true",
+      closedMessage: $("closedMessage").value,
+      siteName: $("siteName").value.trim(),
+      siteDescription: $("siteDescription").value.trim()
+    });
+
+    message("generalMessage", "تم حفظ إعدادات الموقع.");
+  } catch (error) {
+    message("generalMessage", error.message);
+  }
+});
+
+$("saveAds").addEventListener("click", async () => {
+  try {
+    await saveDocument("settings", "ads", {
+      enabled: $("adsEnabled").value === "true",
+      code: $("adCode").value
+    });
+
+    message("generalMessage", "تم حفظ إعدادات الإعلانات.");
+  } catch (error) {
+    message("generalMessage", error.message);
+  }
+});
+
+$("saveTool").addEventListener("click", async () => {
+  const id = $("toolId").value.trim();
+  const name = $("toolName").value.trim();
+  const url = $("toolUrl").value.trim();
+  const price = Number($("toolPrice").value || 0);
+
+  if (!/^[a-zA-Z0-9_-]{1,100}$/.test(id)) {
+    message("toolMessage", "اكتب معرّفًا صحيحًا باللغة الإنجليزية.");
+    return;
+  }
+
+  if (!name) {
+    message("toolMessage", "اكتب اسم الأداة.");
+    return;
+  }
+
+  if (!/^tools\/[a-zA-Z0-9/_-]+\.html$/.test(url) || url.includes("..")) {
+    message("toolMessage", "اكتب رابطًا صحيحًا مثل tools/example.html");
+    return;
+  }
+
+  if (!Number.isFinite(price) || price < 0) {
+    message("toolMessage", "اكتب سعرًا صحيحًا.");
+    return;
+  }
+
+  try {
+    await saveDocument("tools", id, {
+      name,
+      url,
+      category: $("toolCategory").value,
+      icon: $("toolIcon").value.trim() || "✧",
+      description: $("toolDescription").value.trim(),
+      isPaid: $("toolPaid").value === "true",
+      price: $("toolPaid").value === "true" ? price : 0,
+      enabled: $("toolEnabled").value === "true"
+    });
+
+    await loadTools();
+    message("toolMessage", "تم حفظ الأداة وبياناتها.");
+  } catch (error) {
+    message("toolMessage", error.message);
+  }
+});
+
+$("savePlan").addEventListener("click", async () => {
+  const id = $("planId").value.trim();
+
+  if (!/^[a-zA-Z0-9_-]{1,100}$/.test(id)) {
+    message("planMessage", "اكتب معرّفًا صحيحًا للباقة.");
+    return;
+  }
+
+  const price = Number($("planPrice").value || 0);
+  const credits = Number($("planCredits").value || 0);
+
+  if (!Number.isFinite(price) || price < 0 ||
+      !Number.isSafeInteger(credits) || credits < 0) {
+    message("planMessage", "راجع السعر وعدد الاستخدامات.");
+    return;
+  }
+
+  try {
+    await saveDocument("plans", id, {
+      name: $("planName").value.trim(),
+      price,
+      credits,
+      enabled: $("planEnabled").value === "true"
+    });
+
+    await loadPlans();
+    message("planMessage", "تم حفظ الباقة.");
+  } catch (error) {
+    message("planMessage", error.message);
+  }
+});
+</script>
+</body>
+</html>
