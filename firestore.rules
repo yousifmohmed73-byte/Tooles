@@ -1,0 +1,172 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.uid == "fttLm2oUiSQWBZbBMh5I3oMJXBQ2";
+    }
+
+    function isOwner(userId) {
+      return isSignedIn()
+        && request.auth.uid == userId;
+    }
+
+    match /settings/{documentId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /tools/{documentId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /categories/{documentId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /plans/{documentId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /users/{userId} {
+
+      allow read: if isAdmin() || isOwner(userId);
+
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasOnly([
+          "name",
+          "email",
+          "credits",
+          "plan",
+          "blocked",
+          "freeUsage",
+          "freeUsageLimit",
+          "createdAt"
+        ])
+        && request.resource.data.keys().hasAll([
+          "name",
+          "email",
+          "credits",
+          "plan",
+          "blocked",
+          "freeUsage",
+          "freeUsageLimit",
+          "createdAt"
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.credits == 0
+        && request.resource.data.plan == "free"
+        && request.resource.data.blocked == false
+        && request.resource.data.freeUsage == 0
+        && request.resource.data.freeUsageLimit == 5
+        && request.resource.data.createdAt is timestamp;
+
+      allow update, delete: if isAdmin();
+    }
+
+    match /paymentRequests/{requestId} {
+
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly([
+          "userId",
+          "studentName",
+          "email",
+          "planId",
+          "planName",
+          "price",
+          "transferNumber",
+          "paymentPhone",
+          "transactionId",
+          "notes",
+          "status",
+          "createdAt"
+        ])
+        && request.resource.data.keys().hasAll([
+          "userId",
+          "studentName",
+          "email",
+          "planId",
+          "planName",
+          "price",
+          "transferNumber",
+          "paymentPhone",
+          "transactionId",
+          "notes",
+          "status",
+          "createdAt"
+        ])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.studentName is string
+        && request.resource.data.studentName.size() <= 100
+        && request.resource.data.planId is string
+        && request.resource.data.planId.size() > 0
+        && request.resource.data.planId.size() <= 100
+        && request.resource.data.planName is string
+        && request.resource.data.planName.size() <= 100
+        && (
+          request.resource.data.price is int
+          || request.resource.data.price is float
+        )
+        && request.resource.data.price >= 0
+        && request.resource.data.transferNumber is string
+        && request.resource.data.transferNumber.size() <= 30
+        && request.resource.data.paymentPhone is string
+        && request.resource.data.paymentPhone.matches('^01[0-9]{9}$')
+        && request.resource.data.transactionId is string
+        && request.resource.data.transactionId.size() <= 100
+        && request.resource.data.notes is string
+        && request.resource.data.notes.size() <= 500
+        && request.resource.data.status == "pending"
+        && request.resource.data.createdAt is timestamp;
+
+      allow read: if isAdmin()
+        || (
+          isSignedIn()
+          && resource.data.userId == request.auth.uid
+        );
+
+      allow update, delete: if isAdmin();
+    }
+
+    match /orders/{orderId} {
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == "pending";
+
+      allow read: if isAdmin()
+        || (
+          isSignedIn()
+          && resource.data.userId == request.auth.uid
+        );
+
+      allow update, delete: if isAdmin();
+    }
+
+    match /usageLogs/{logId} {
+      allow read: if isAdmin()
+        || (
+          isSignedIn()
+          && resource.data.userId == request.auth.uid
+        );
+
+      allow write: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
