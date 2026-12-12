@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تلخيص النصوص | ALOSTORA TOOLS</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#090909;color:#fff;font-family:Cairo,sans-serif}
+main{max-width:750px;margin:30px auto}
+a{color:#d6ad55;text-decoration:none}
+.brand{color:#d6ad55;font-size:23px;font-weight:800;margin:25px 0}
+.panel{background:#151515;border:1px solid #333;border-radius:20px;padding:24px}
+h1{font-size:26px;margin:0 0 8px}
+.sub{color:#aaa;font-size:14px;margin-bottom:24px}
+.gold{color:#d6ad55}
+label{display:block;font-weight:700;margin:18px 0 8px}
+textarea,select{width:100%;padding:14px;background:#222;color:white;border:1px solid #444;border-radius:12px;font:inherit;outline:none}
+textarea{min-height:180px;resize:vertical;line-height:1.9}
+textarea:focus,select:focus{border-color:#d6ad55}
+.counter{font-size:12px;color:#999;text-align:left;margin-top:7px}
+button{width:100%;padding:14px;margin-top:20px;border:0;border-radius:12px;background:linear-gradient(135deg,#f0d28a,#b78b35);font:inherit;font-weight:800;cursor:pointer;color:#17120a}
+button:disabled{opacity:.4;cursor:not-allowed}
+.result{display:none;margin-top:22px;padding:18px;background:#202020;border:1px solid #4a3a1b;border-radius:12px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere}
+.actions{display:flex;gap:10px}
+.actions button{flex:1}
+.secondary{background:#333;color:#fff}
+.note{color:#999;font-size:12px;line-height:1.9;margin-top:20px}
+.upload{display:block;margin-top:12px;padding:18px;border:1px dashed #a98442;border-radius:13px;text-align:center;background:#201c14;cursor:pointer;color:#e5c16b}
+.upload input{display:none}
+.preview{display:none;margin-top:15px;text-align:center}
+.preview img{max-width:100%;max-height:260px;border-radius:12px;border:1px solid #66502c}
+.remove{background:#333;color:#fff;margin-top:10px}
+.status{display:none;margin-top:15px;padding:12px;border-radius:10px;line-height:1.8;font-size:14px}
+.status.error{display:block;background:#351919;color:#ffbaba;border:1px solid #703333}
+.status.success{display:block;background:#17321e;color:#b9f5c7;border:1px solid #315e3d}
+</style>
+</head>
+<body>
+<main>
+<a href="../index.html">← العودة للرئيسية</a>
+<div class="brand">♕ ALOSTORA TOOLS</div>
+
+<section class="panel">
+<h1>تلخيص <span class="gold">النصوص والصور</span></h1>
+<div class="sub">اكتب النص أو ارفع صورة تحتوي على كلام، وسنلخصها لك.</div>
+
+<label for="source">1- اكتب أو الصق النص (اختياري عند رفع صورة)</label>
+<textarea id="source" maxlength="12000" placeholder="اكتب أو الصق النص هنا..."></textarea>
+<div class="counter" id="counter">0 / 12000 حرف</div>
+
+<label>2- أو ارفع صورة تحتوي على نص</label>
+<label class="upload" for="imageFile">
+  <span>📷 اضغط هنا لاختيار صورة</span>
+  <br>
+  <small>JPG أو PNG أو WebP — بحد أقصى 2.5 ميجابايت</small>
+  <input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp">
+</label>
+
+<div class="preview" id="preview">
+  <img id="previewImage" alt="معاينة الصورة">
+  <button type="button" class="remove" id="removeImage">إزالة الصورة</button>
+</div>
+
+<label for="length">طول الملخص</label>
+<select id="length">
+<option value="short">مختصر جدًا</option>
+<option value="medium" selected>متوسط</option>
+<option value="long">تفصيلي</option>
+</select>
+
+<label for="style">أسلوب التلخيص</label>
+<select id="style">
+<option value="simple">سهل وبسيط</option>
+<option value="points">نقاط مرتبة</option>
+<option value="formal">أسلوب رسمي</option>
+</select>
+
+<button id="summarize">تلخيص الآن</button>
+
+<div id="status" class="status"></div>
+<div id="result" class="result"></div>
+
+<div class="actions" id="actions" style="display:none">
+<button class="secondary" id="copy">نسخ الملخص</button>
+<button class="secondary" id="clear">مسح الكل</button>
+</div>
+
+<div class="note">
+يمكنك إدخال نص أو صورة أو الاثنين معًا. تتم المعالجة من خلال الخادم.
+</div>
+</section>
+</main>
+
+<script type="module" src="../assets/tool-guard.js"></script>
+
+<script type="module">
+import { auth, onAuthStateChanged } from "../firebase.js";
+
+const source = document.getElementById("source");
+const counter = document.getElementById("counter");
+const imageFile = document.getElementById("imageFile");
+const preview = document.getElementById("preview");
+const previewImage = document.getElementById("previewImage");
+const summarize = document.getElementById("summarize");
+const result = document.getElementById("result");
+const actions = document.getElementById("actions");
+const statusBox = document.getElementById("status");
+
+let selectedImage = null;
+let previewUrl = null;
+
+source.addEventListener("input", () => {
+  counter.textContent = source.value.length + " / 12000 حرف";
+});
+
+function showStatus(message, type = "error") {
+  statusBox.textContent = message;
+  statusBox.className = "status " + type;
+}
+
+function clearStatus() {
+  statusBox.textContent = "";
+  statusBox.className = "status";
+}
+
+imageFile.addEventListener("change", () => {
+  clearStatus();
+
+  const file = imageFile.files[0];
+
+  if (!file) return;
+
+  const allowed = ["image/jpeg", "image/png", "image/webp"];
+
+  if (!allowed.includes(file.type)) {
+    showStatus("نوع الصورة غير مدعوم. اختر JPG أو PNG أو WebP.");
+    imageFile.value = "";
+    return;
+  }
+
+  if (file.size > 2.5 * 1024 * 1024) {
+    showStatus("حجم الصورة كبير. اختر صورة أصغر من 2.5 ميجابايت.");
+    imageFile.value = "";
+    return;
+  }
+
+  selectedImage = file;
+
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+
+  previewUrl = URL.createObjectURL(file);
+  previewImage.src = previewUrl;
+  preview.style.display = "block";
+});
+
+function removeSelectedImage() {
+  selectedImage = null;
+  imageFile.value = "";
+  preview.style.display = "none";
+  previewImage.removeAttribute("src");
+
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+  }
+}
+
+document.getElementById("removeImage").addEventListener("click", removeSelectedImage);
+
+function getCurrentUser() {
+  return new Promise((resolve, reject) => {
+    let unsubscribe;
+
+    unsubscribe = onAuthStateChanged(
+      auth,
+      user => {
+        if (unsubscribe) unsubscribe();
+        resolve(user);
+      },
+      error => {
+        if (unsubscribe) unsubscribe();
+        reject(error);
+      }
+    );
+  });
+}
+
+function readImageAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("تعذر قراءة الصورة."));
+
+    reader.readAsDataURL(file);
+  });
+}
+
+summarize.addEventListener("click", async () => {
+  const input = source.value.trim();
+
+  if (!input && !selectedImage) {
+    showStatus("اكتب نصًا أو ارفع صورة أولًا.");
+    return;
+  }
+
+  if (input.length > 12000) {
+    showStatus("النص أطول من الحد المسموح.");
+    return;
+  }
+
+  summarize.disabled = true;
+  summarize.textContent = "جاري التلخيص...";
+  result.style.display = "none";
+  actions.style.display = "none";
+  clearStatus();
+
+  try {
+    const user = await getCurrentUser();
+
+    if (!user) {
+      throw new Error("يجب تسجيل الدخول أولًا.");
+    }
+
+    const token = await user.getIdToken();
+
+    let imageData = "";
+
+    if (selectedImage) {
+      imageData = await readImageAsDataURL(selectedImage);
+    }
+
+    const response = await fetch("/api/ai", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify({
+        tool: "summarize",
+        input,
+        image: imageData,
+        options: {
+          length: document.getElementById("length").value,
+          style: document.getElementById("style").value
+        }
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "تعذر تنفيذ التلخيص.");
+    }
+
+    if (!data.output) {
+      throw new Error("لم تصل نتيجة التلخيص.");
+    }
+
+    result.textContent = data.output;
+    result.style.display = "block";
+    actions.style.display = "flex";
+
+    showStatus("تم التلخيص بنجاح.", "success");
+
+  } catch (error) {
+    console.error("Summarize error:", error);
+    showStatus(error.message || "حدث خطأ أثناء التلخيص.");
+
+  } finally {
+    summarize.disabled = false;
+    summarize.textContent = "تلخيص الآن";
+  }
+});
+
+document.getElementById("copy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(result.textContent);
+    showStatus("تم نسخ الملخص.", "success");
+  } catch {
+    showStatus("تعذر النسخ من المتصفح.");
+  }
+});
+
+document.getElementById("clear").addEventListener("click", () => {
+  source.value = "";
+  counter.textContent = "0 / 12000 حرف";
+  result.textContent = "";
+  result.style.display = "none";
+  actions.style.display = "none";
+  removeSelectedImage();
+  clearStatus();
+});
+</script>
+</body>
+</html>
