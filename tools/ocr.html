@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>استخراج النص من الصور | ALOSTORA TOOLS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:#fff;font-family:Arial,sans-serif;padding:20px}
+.container{max-width:850px;margin:35px auto;background:#151515;border:1px solid #9b792d;border-radius:18px;padding:25px}
+h1{color:#e4bd60;text-align:center;margin-top:0}
+p{color:#bbb;line-height:1.8;text-align:center}
+.upload{display:block;border:2px dashed #a8873e;border-radius:14px;padding:35px 15px;text-align:center;margin:25px 0;cursor:pointer;color:#e4bd60}
+input[type=file]{display:none}
+button{background:linear-gradient(135deg,#f0d17b,#a77b25);color:#111;border:0;border-radius:9px;padding:13px 20px;font-weight:bold;cursor:pointer;margin:5px}
+button:disabled{opacity:.5;cursor:not-allowed}
+textarea{width:100%;min-height:230px;background:#090909;color:#fff;border:1px solid #555;border-radius:10px;padding:15px;font-size:16px;line-height:1.8;resize:vertical}
+.status{color:#e4bd60;text-align:center;margin:15px;line-height:1.8}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;margin-top:15px}
+.back{display:block;text-align:center;color:#e4bd60;text-decoration:none;margin-top:25px}
+.note{font-size:13px;color:#999}
+.preview{display:none;max-width:100%;max-height:260px;margin:10px auto;border-radius:12px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>استخراج النص من الصور</h1>
+<p>ارفع صورة تحتوي على نص عربي أو إنجليزي، وسيقوم النظام بمحاولة استخراج النص منها.</p>
+
+<label class="upload" for="image">
+📷 اضغط هنا لاختيار صورة
+<br><small>PNG أو JPG أو WEBP - حتى 2.5 ميجابايت</small>
+</label>
+
+<input id="image" type="file" accept="image/png,image/jpeg,image/webp">
+
+<img id="preview" class="preview" alt="معاينة الصورة">
+
+<div class="status" id="status">في انتظار اختيار صورة</div>
+
+<textarea id="result" placeholder="النص المستخرج سيظهر هنا..." dir="auto"></textarea>
+
+<div class="actions">
+<button id="start" disabled>استخراج النص</button>
+<button id="copy">نسخ النص</button>
+<button id="clear">مسح</button>
+</div>
+
+<p class="note">تتم معالجة الصورة عبر الخادم وخدمة الذكاء الاصطناعي. قد تختلف دقة الاستخراج حسب وضوح الصورة.</p>
+<a class="back" href="../index.html">العودة إلى الصفحة الرئيسية</a>
+</div>
+
+<script type="module">
+import { runOCRWithImage } from "../assets/tool-runtime.js";
+
+const imageInput = document.getElementById("image");
+const startButton = document.getElementById("start");
+const result = document.getElementById("result");
+const statusBox = document.getElementById("status");
+const preview = document.getElementById("preview");
+
+let selectedFile = null;
+let previewUrl = "";
+
+imageInput.addEventListener("change", () => {
+  const file = imageInput.files[0];
+
+  if (!file) return;
+
+  const allowed = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
+
+  if (!allowed.includes(file.type)) {
+    statusBox.textContent = "اختر صورة JPG أو PNG أو WebP فقط.";
+    imageInput.value = "";
+    return;
+  }
+
+  if (file.size > 2.5 * 1024 * 1024) {
+    statusBox.textContent = "حجم الصورة أكبر من 2.5 ميجابايت.";
+    imageInput.value = "";
+    return;
+  }
+
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+
+  selectedFile = file;
+  previewUrl = URL.createObjectURL(file);
+  preview.src = previewUrl;
+  preview.style.display = "block";
+
+  startButton.disabled = false;
+  result.value = "";
+  statusBox.textContent = "تم اختيار الصورة. اضغط استخراج النص.";
+});
+
+startButton.addEventListener("click", async () => {
+  if (!selectedFile) return;
+
+  startButton.disabled = true;
+  statusBox.textContent = "جاري رفع الصورة واستخراج النص...";
+  result.value = "";
+
+  try {
+    const output = await runOCRWithImage(selectedFile);
+
+    result.value = output;
+    statusBox.textContent = output.trim()
+      ? "تم استخراج النص بنجاح."
+      : "لم يتم العثور على نص واضح.";
+
+  } catch (error) {
+    statusBox.textContent =
+      error.message || "حدث خطأ أثناء استخراج النص.";
+  } finally {
+    startButton.disabled = false;
+  }
+});
+
+document.getElementById("copy").addEventListener("click", async () => {
+  if (!result.value.trim()) {
+    statusBox.textContent = "لا يوجد نص لنسخه.";
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(result.value);
+    statusBox.textContent = "تم نسخ النص.";
+  } catch {
+    result.select();
+    statusBox.textContent = "حدد النص وانسخه يدويًا.";
+  }
+});
+
+document.getElementById("clear").addEventListener("click", () => {
+  result.value = "";
+  imageInput.value = "";
+  selectedFile = null;
+  startButton.disabled = true;
+
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+    previewUrl = "";
+  }
+
+  preview.src = "";
+  preview.style.display = "none";
+  statusBox.textContent = "تم المسح. اختر صورة جديدة.";
+});
+</script>
+
+<script type="module" src="../assets/tool-guard.js"></script>
+</body>
+</html>
